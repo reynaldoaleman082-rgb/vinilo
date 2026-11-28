@@ -1,0 +1,21 @@
+# Proyecto generado por XcodeGen (se regenera en cada build)
+Vinilo.xcodeproj/
+*.xcworkspace/
+
+# Salidas de compilación
+build/
+DerivedData/
+*.xcarchive
+*.ipa
+
+# Basura del sistema y del editor
+.DS_Store
+*.swp
+.vscode/
+.idea/
+
+# Credenciales: nunca al repo
+*.p12
+*.mobileprovision
+*.key
+*.csr

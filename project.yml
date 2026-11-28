@@ -1,0 +1,86 @@
+# Proyecto generado con XcodeGen: permite compilar sin tener Xcode a mano.
+# En CI se ejecuta `xcodegen generate` y aparece Vinilo.xcodeproj.
+name: Vinilo
+
+options:
+  bundleIdPrefix: com.rey
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+
+targets:
+  Vinilo:
+    type: application
+    platform: iOS
+    sources:
+      - path: Vinilo
+    info:
+      path: Config/Info.plist
+      properties:
+        CFBundleDisplayName: Vinilo
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        # Audio en segundo plano (pantalla bloqueada y app en background).
+        UIBackgroundModes:
+          - audio
+        # La carpeta Documents aparece en la app Archivos.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        # Solo cifrado estándar del sistema: evita preguntas en TestFlight.
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.rey.vinilo
+        PRODUCT_NAME: Vinilo
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        # Builds sin firma: SideStore/iloader firman al instalar.
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
+
+  ViniloTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: ViniloTests
+    dependencies:
+      - target: Vinilo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.rey.vinilo.tests
+        GENERATE_INFOPLIST_FILE: YES
+        # Los tests se ejecutan dentro de la app para poder importar el módulo.
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Vinilo.app/Vinilo"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
+schemes:
+  Vinilo:
+    build:
+      targets:
+        Vinilo: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: false
+      targets:
+        - ViniloTests

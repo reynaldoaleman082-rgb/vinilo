@@ -1,0 +1,57 @@
+# Vinilo — especificación
+
+## Qué es
+
+Reproductor de música **local** para iPhone: lee archivos de audio guardados en el
+propio teléfono y los reproduce sin red, sin cuentas y sin anuncios.
+
+## Para quién
+
+Personas que quieren escuchar su propia música en el iPhone sin usar Apple Music,
+Spotify ni servicios de suscripción.
+
+## Plataforma
+
+- iOS 17 o superior, iPhone y iPad.
+- Swift + SwiftUI, sin dependencias externas.
+- Se compila en GitHub Actions (macOS) porque el autor no tiene un Mac.
+
+## Cómo se instala
+
+1. GitHub Actions genera `Vinilo.ipa` **sin firmar**.
+2. En el iPhone se instala con SideStore usando una cuenta Apple gratuita.
+3. Al ser cuenta gratuita, la app caduca a los 7 días y SideStore la renueva.
+
+## Cómo se actualiza
+
+Cada `push` a `main` recompila. Se descarga el nuevo `.ipa` y se reinstala; la
+biblioteca de música se conserva porque vive en la carpeta de la app.
+
+## Funciones de la versión 0.1.0
+
+- Biblioteca local: MP3, M4A/AAC, ALAC, FLAC, WAV, AIFF, CAF.
+- Importar desde la app Archivos (selector de archivos).
+- Copiar música por USB/`ifuse` a la carpeta Documents de la app.
+- Metadatos: título, artista, álbum, duración y carátula.
+- Búsqueda por título, artista o álbum.
+- Lista de canciones y vista de álbumes.
+- Reproducción en segundo plano y con la pantalla bloqueada.
+- Controles en pantalla de bloqueo y Centro de Control.
+- Aleatorio, repetir todo, repetir una.
+- Borrar canciones deslizando.
+
+## Criterios de aceptación
+
+"Funciona" significa:
+
+1. El proyecto compila sin errores en CI.
+2. Los tests de la cola de reproducción pasan.
+3. En el iPhone: importo una canción, suena, sigue sonando al bloquear la
+   pantalla, y los botones de la pantalla de bloqueo controlan la reproducción.
+
+## Lo que NO hace (a propósito)
+
+- No lee la biblioteca de Apple Music (eso requiere permisos y DRM).
+- No descarga música de internet.
+- No tiene ecualizador ni letras.
+- No gestiona listas de reproducción propias todavía.

@@ -1,0 +1,71 @@
+name: Compilar
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Tests de lógica
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar XcodeGen
+        run: brew install xcodegen
+
+      - name: Generar el proyecto Xcode
+        run: xcodegen generate
+
+      - name: Ejecutar los tests
+        run: |
+          xcodebuild test \
+            -project Vinilo.xcodeproj \
+            -scheme Vinilo \
+            -destination 'platform=iOS Simulator,name=iPhone 16' \
+            CODE_SIGNING_ALLOWED=NO
+
+  ipa:
+    name: IPA sin firmar
+    needs: tests
+    if: github.event_name != 'pull_request'
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar XcodeGen
+        run: brew install xcodegen
+
+      - name: Generar el proyecto Xcode
+        run: xcodegen generate
+
+      - name: Compilar el archivo
+        run: |
+          xcodebuild archive \
+            -project Vinilo.xcodeproj \
+            -scheme Vinilo \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/Vinilo.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Empaquetar el IPA
+        run: |
+          mkdir -p build/Payload
+          cp -R build/Vinilo.xcarchive/Products/Applications/Vinilo.app build/Payload/
+          cd build && zip -qry Vinilo.ipa Payload
+
+      - name: Subir el artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: Vinilo-ipa
+          path: build/Vinilo.ipa
+          if-no-files-found: error
