@@ -56,16 +56,8 @@ actor FileTrackRepository: TrackRepository {
         var usedKeys = Set<String>()
 
         let keys: [URLResourceKey] = [.fileSizeKey, .contentModificationDateKey, .isRegularFileKey]
-        guard let enumerator = fileManager.enumerator(
-            at: documentsURL,
-            includingPropertiesForKeys: keys,
-            options: [.skipsHiddenFiles]
-        ) else {
-            return []
-        }
 
-        for case let fileURL as URL in enumerator {
-            guard Self.audioExtensions.contains(fileURL.pathExtension.lowercased()) else { continue }
+        for fileURL in audioFileURLs() {
             guard let values = try? fileURL.resourceValues(forKeys: Set(keys)),
                   values.isRegularFile == true else { continue }
 
@@ -118,6 +110,28 @@ actor FileTrackRepository: TrackRepository {
     }
 
     // MARK: - Utilidades
+
+    /// Lista los archivos de audio de Documents.
+    ///
+    /// Es síncrona a propósito: recorrer un `NSEnumerator` dentro de una
+    /// función `async` da error en el modo de lenguaje de Swift 6.
+    private func audioFileURLs() -> [URL] {
+        let keys: [URLResourceKey] = [.fileSizeKey, .contentModificationDateKey, .isRegularFileKey]
+        guard let enumerator = fileManager.enumerator(
+            at: documentsURL,
+            includingPropertiesForKeys: keys,
+            options: [.skipsHiddenFiles]
+        ) else {
+            return []
+        }
+
+        var urls: [URL] = []
+        for case let fileURL as URL in enumerator
+        where Self.audioExtensions.contains(fileURL.pathExtension.lowercased()) {
+            urls.append(fileURL)
+        }
+        return urls
+    }
 
     /// Ruta relativa a Documents; si algo falla, devuelve solo el nombre.
     private func relativePath(for url: URL) -> String {

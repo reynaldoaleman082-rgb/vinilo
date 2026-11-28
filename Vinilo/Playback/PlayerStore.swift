@@ -2,6 +2,23 @@ import AVFoundation
 import MediaPlayer
 import Observation
 
+/// Guarda los observadores de notificaciones y los da de baja al liberarse.
+/// Va aparte porque el `deinit` de una clase aislada al MainActor no puede
+/// tocar sus propiedades.
+private final class NotificationTokens {
+    private var tokens: [NSObjectProtocol] = []
+
+    func add(_ token: NSObjectProtocol) {
+        tokens.append(token)
+    }
+
+    deinit {
+        for token in tokens {
+            NotificationCenter.default.removeObserver(token)
+        }
+    }
+}
+
 /// Coordina la cola, el reproductor real y los controles del sistema.
 @MainActor
 @Observable
@@ -13,9 +30,8 @@ final class PlayerStore {
     private(set) var errorMessage: String?
 
     private let audio = AudioPlayer()
+    private let notificationTokens = NotificationTokens()
     private var progressTask: Task<Void, Never>?
-    private var interruptionObserver: NSObjectProtocol?
-    private var routeObserver: NSObjectProtocol?
 
     var currentTrack: Track? { queue.currentTrack }
     var isShuffleEnabled: Bool { queue.shuffleEnabled }
@@ -30,15 +46,6 @@ final class PlayerStore {
         }
         registerRemoteCommands()
         observeAudioSession()
-    }
-
-    deinit {
-        if let interruptionObserver {
-            NotificationCenter.default.removeObserver(interruptionObserver)
-        }
-        if let routeObserver {
-            NotificationCenter.default.removeObserver(routeObserver)
-        }
     }
 
     // MARK: - API pública
@@ -227,46 +234,50 @@ final class PlayerStore {
     private func observeAudioSession() {
         let center = NotificationCenter.default
 
-        interruptionObserver = center.addObserver(
-            forName: AVAudioSession.interruptionNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] notification in
-            guard let info = notification.userInfo,
-                  let raw = info[AVAudioSessionInterruptionTypeKey] as? UInt,
-                  let type = AVAudioSession.InterruptionType(rawValue: raw) else {
-                return
-            }
-            let optionsRaw = info[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0
+        notificationTokens.add(
+            center.addObserver(
+                forName: AVAudioSession.interruptionNotification,
+                object: nil,
+                queue: .main
+            ) { [weak self] notification in
+                guard let info = notification.userInfo,
+                      let raw = info[AVAudioSessionInterruptionTypeKey] as? UInt,
+                      let type = AVAudioSession.InterruptionType(rawValue: raw) else {
+                    return
+                }
+                let optionsRaw = info[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0
 
-            Task { @MainActor in
-                switch type {
-                case .began:
-                    self?.pause()
-                case .ended:
-                    let options = AVAudioSession.InterruptionOptions(rawValue: optionsRaw)
-                    if options.contains(.shouldResume) {
-                        self?.resume()
+                Task { @MainActor in
+                    switch type {
+                    case .began:
+                        self?.pause()
+                    case .ended:
+                        let options = AVAudioSession.InterruptionOptions(rawValue: optionsRaw)
+                        if options.contains(.shouldResume) {
+                            self?.resume()
+                        }
+                    @unknown default:
+                        break
                     }
-                @unknown default:
-                    break
                 }
             }
-        }
+        )
 
-        routeObserver = center.addObserver(
-            forName: AVAudioSession.routeChangeNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] notification in
-            guard let raw = notification.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
-                  let reason = AVAudioSession.RouteChangeReason(rawValue: raw) else {
-                return
+        notificationTokens.add(
+            center.addObserver(
+                forName: AVAudioSession.routeChangeNotification,
+                object: nil,
+                queue: .main
+            ) { [weak self] notification in
+                guard let raw = notification.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
+                      let reason = AVAudioSession.RouteChangeReason(rawValue: raw) else {
+                    return
+                }
+                // Al quitar los auriculares se pausa en vez de sonar por el altavoz.
+                if reason == .oldDeviceUnavailable {
+                    Task { @MainActor in self?.pause() }
+                }
             }
-            // Al quitar los auriculares se pausa en vez de sonar por el altavoz.
-            if reason == .oldDeviceUnavailable {
-                Task { @MainActor in self?.pause() }
-            }
-        }
+        )
     }
 }
