@@ -40,7 +40,7 @@ struct PlayerView: View {
                 .foregroundStyle(.secondary)
             Text(player.currentTrack?.displayAlbum ?? "")
                 .font(.caption)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
         }
     }
 

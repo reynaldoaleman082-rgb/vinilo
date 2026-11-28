@@ -11,6 +11,7 @@ struct MiniPlayerView: View {
                 ProgressView(value: progress)
                     .progressViewStyle(.linear)
                     .tint(.accentColor)
+                    .accessibilityLabel("Progreso de la canción")
 
                 HStack(spacing: 12) {
                     ArtworkView(data: track.artwork, fixedSize: 36, cornerRadius: 6)
@@ -32,7 +33,7 @@ struct MiniPlayerView: View {
                     } label: {
                         Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
                             .font(.title3)
-                            .frame(width: 32, height: 32)
+                            .frame(width: 44, height: 44)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(player.isPlaying ? "Pausar" : "Reproducir")
@@ -42,7 +43,7 @@ struct MiniPlayerView: View {
                     } label: {
                         Image(systemName: "forward.fill")
                             .font(.body)
-                            .frame(width: 32, height: 32)
+                            .frame(width: 44, height: 44)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Siguiente")

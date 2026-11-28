@@ -94,11 +94,8 @@ final class PlayerStore {
             seek(to: 0)
             return
         }
-        if queue.previous() != nil {
-            startCurrentTrack()
-        } else {
-            seek(to: 0)
-        }
+        _ = queue.previous()
+        startCurrentTrack()
     }
 
     func seek(to time: TimeInterval) {
