@@ -6,16 +6,17 @@ jobs:
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
-      - name: Buscar API Glass en SwiftUI
+      - name: API Glass en SwiftUICore
         run: |
           SDK=$(xcrun --sdk iphoneos --show-sdk-path)
-          MOD="$SDK/System/Library/Frameworks/SwiftUI.framework/Modules/SwiftUI.swiftmodule"
-          ls -lh "$MOD" | head
+          MOD="$SDK/System/Library/Frameworks/SwiftUICore.framework/Modules/SwiftUICore.swiftmodule"
           F=$(ls "$MOD"/*-apple-ios.swiftinterface | head -1)
-          echo "Archivo: $F  ($(wc -l < "$F") lineas)"
-          echo "--- lineas con 'Glass' ---"
-          grep -n "Glass" "$F" | sed 's/^ *//' | head -40
-          echo "--- lineas con 'lassEffect' ---"
-          grep -n "lassEffect" "$F" | head -20
-          echo "--- conteo ---"
-          grep -c "Glass" "$F" || true
+          echo "Archivo: $F"
+          echo "--- glassEffect / GlassEffectContainer ---"
+          grep -n "glassEffect\|GlassEffectContainer\|glassEffectID\|glassEffectUnion\|glassEffectTransition" "$F" | head -30
+          echo "--- struct Glass y sus miembros ---"
+          grep -n "struct Glass\|public static var regular\|public static var clear\|public static var identity\|func tint\|func interactive" "$F" | head -20
+          echo "--- disponibilidad de Glass ---"
+          grep -n -B2 "public struct Glass " "$F" | head -10
+          echo "--- glassBackgroundEffect? ---"
+          grep -n "glassBackgroundEffect\|GlassBackground" "$F" | head -10
