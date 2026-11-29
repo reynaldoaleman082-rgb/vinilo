@@ -14,17 +14,26 @@ struct MiniPlayerView: View {
                     .accessibilityLabel("Progreso de la canción")
 
                 HStack(spacing: 12) {
-                    ArtworkView(data: track.artwork, fixedSize: 36, cornerRadius: 6)
+                    // Botón real para abrir el reproductor completo. Antes era un
+                    // `onTapGesture` sobre toda la barra, que además se disparaba
+                    // al pulsar "reproducir" o "siguiente".
+                    Button(action: onOpen) {
+                        HStack(spacing: 12) {
+                            ArtworkView(data: track.artwork, fixedSize: 36, cornerRadius: 6)
 
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(track.title)
-                            .font(.footnote.weight(.semibold))
-                            .lineLimit(1)
-                        Text(track.displayArtist)
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(track.title)
+                                    .font(.footnote.weight(.semibold))
+                                    .lineLimit(1)
+                                Text(track.displayArtist)
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                            }
+                        }
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Abrir reproductor: \(track.title)")
 
                     Spacer(minLength: 4)
 
@@ -52,10 +61,6 @@ struct MiniPlayerView: View {
                 .padding(.vertical, 8)
             }
             .background(.bar)
-            .contentShape(Rectangle())
-            .onTapGesture(perform: onOpen)
-            .accessibilityAddTraits(.isButton)
-            .accessibilityLabel("Abrir reproductor: \(track.title)")
         }
     }
 
