@@ -27,7 +27,7 @@ Spotify ni servicios de suscripción.
 Cada `push` a `main` recompila. Se descarga el nuevo `.ipa` y se reinstala; la
 biblioteca de música se conserva porque vive en la carpeta de la app.
 
-## Funciones de la versión 0.2.3
+## Funciones de la versión 0.2.7
 
 - Biblioteca local: MP3, M4A/AAC, ALAC, FLAC, WAV, AIFF, CAF.
 - Importar desde la app Archivos (selector de archivos).
@@ -39,6 +39,23 @@ biblioteca de música se conserva porque vive en la carpeta de la app.
 - Controles en pantalla de bloqueo y Centro de Control.
 - Aleatorio, repetir todo, repetir una.
 - Borrar canciones deslizando.
+
+### Cambios en 0.2.7
+
+- La versión interna y el build pasan a `0.2.7 (9)` para que iOS reemplace el
+  bundle instalado: las versiones anteriores seguían con build `7`, por lo que
+  el teléfono conservaba el código antiguo aunque la release dijera otra cosa.
+- El botón "Cerrar" ahora es una pieza visible arriba a la derecha, en vez de
+  depender de la barra de navegación de una hoja grande (donde no aparecía).
+- La barra de progreso se dibuja con un relleno de color explícito: el `Slider`
+  del sistema no mostraba el segmento activo en iOS 27. Se puede arrastrar y
+  también ajustar con VoiceOver.
+- Artista y álbum se truncan con puntos suspensivos al final, y el artista
+  muestra "Artista desconocido" cuando no hay metadatos.
+- Los controles quedan en la parte inferior con 28 pt de margen sobre el safe
+  area, en lugar de pegados al borde del dispositivo.
+- El reproductor sigue abriéndose como hoja `.large` con `NavigationStack`,
+  como se pedía.
 
 ### Cambios en 0.2.3
 

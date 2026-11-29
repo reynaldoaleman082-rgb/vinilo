@@ -1,10 +1,8 @@
 import SwiftUI
 
-/// Pantalla completa del reproductor.
-///
-/// Se presenta con `NavigationStack` y barra de herramientas superior que
-/// contiene el botón "Cerrar". El layout respeta el safe area y los textos
-/// se truncan con puntos suspensivos cuando son demasiado largos.
+/// Reproductor grande: se presenta como hoja `.large` desde `RootView`.
+/// El botón "Cerrar" va visible arriba, el progreso lleva relleno de color y
+/// los controles quedan en la parte inferior con margen del safe area.
 struct PlayerView: View {
     @Environment(PlayerStore.self) private var player
     @Environment(\.dismiss) private var dismiss
@@ -15,7 +13,9 @@ struct PlayerView: View {
             backdrop
 
             NavigationStack {
-                VStack(spacing: 20) {
+                VStack(spacing: 16) {
+                    closeButton
+
                     ArtworkView(data: player.currentTrack?.artwork, cornerRadius: 22)
                         .frame(maxWidth: 300)
                         .shadow(color: .black.opacity(0.35), radius: 24, y: 12)
@@ -24,16 +24,13 @@ struct PlayerView: View {
 
                     progressPanel
 
-                    controls
+                    Spacer(minLength: 12)
 
-                    Spacer(minLength: 0)
+                    controls
                 }
-                .padding(24)
-                .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button("Cerrar") { dismiss() }
-                    }
-                }
+                .padding(.horizontal, 24)
+                .padding(.top, 6)
+                .padding(.bottom, 28)
             }
         }
         .preferredColorScheme(.dark)
@@ -59,43 +56,95 @@ struct PlayerView: View {
         }
     }
 
+    /// Cierre explícito: la barra de navegación de una hoja grande no lo muestra.
+    private var closeButton: some View {
+        HStack {
+            Spacer()
+            Button {
+                dismiss()
+            } label: {
+                Label("Cerrar", systemImage: "xmark")
+                    .font(.subheadline.weight(.semibold))
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+            }
+            .glassButtonStyle()
+            .accessibilityLabel("Cerrar reproductor")
+        }
+    }
+
     private var titles: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 5) {
             Text(player.currentTrack?.title ?? "Sin reproducción")
                 .font(.title3.weight(.semibold))
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .truncationMode(.tail)
-            Text(player.currentTrack?.displayArtist ?? "")
+                .frame(maxWidth: .infinity)
+
+            Text(player.currentTrack?.displayArtist ?? "Artista desconocido")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
+                .truncationMode(.tail)
+                .frame(maxWidth: .infinity)
+
             Text(player.currentTrack?.displayAlbum ?? "Álbum desconocido")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
+                .truncationMode(.tail)
+                .frame(maxWidth: .infinity)
         }
     }
 
-    /// Progreso y tiempos dentro de una pieza de cristal.
+    /// Progreso dibujado a mano para que el segmento activo siempre se vea.
     private var progressPanel: some View {
-        VStack(spacing: 4) {
-            Slider(
-                value: Binding(
-                    get: { dragPosition ?? player.elapsed },
-                    set: { dragPosition = $0 }
-                ),
-                in: 0...max(player.duration, 0.01),
-                onEditingChanged: { isEditing in
-                    // Al soltar el dedo se aplica la posición elegida.
-                    if !isEditing, let position = dragPosition {
-                        player.seek(to: position)
-                        dragPosition = nil
-                    }
+        VStack(spacing: 8) {
+            GeometryReader { geometry in
+                ZStack(alignment: .leading) {
+                    Capsule()
+                        .fill(Color.white.opacity(0.22))
+
+                    Capsule()
+                        .fill(Color.accentColor)
+                        .frame(
+                            width: max(
+                                0,
+                                geometry.size.width * progressFraction(width: geometry.size.width)
+                            )
+                        )
                 }
-            )
-            .tint(.accentColor)
+                .frame(height: 6)
+                .contentShape(Rectangle())
+                .gesture(
+                    DragGesture(minimumDistance: 0)
+                        .onChanged { value in
+                            guard geometry.size.width > 0 else { return }
+                            let x = min(max(value.location.x, 0), geometry.size.width)
+                            dragPosition = (x / geometry.size.width) * max(player.duration, 0.01)
+                        }
+                        .onEnded { _ in
+                            if let position = dragPosition {
+                                player.seek(to: position)
+                            }
+                            dragPosition = nil
+                        }
+                )
+            }
+            .frame(height: 6)
             .accessibilityLabel("Posición de la canción")
+            .accessibilityValue(
+                "\(Self.formattedTime(dragPosition ?? player.elapsed)) de \(Self.formattedTime(player.duration))"
+            )
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment:
+                    player.seek(to: min(player.elapsed + 5, player.duration))
+                case .decrement:
+                    player.seek(to: max(player.elapsed - 5, 0))
+                }
+            }
 
             HStack {
                 Text(Self.formattedTime(dragPosition ?? player.elapsed))
@@ -106,9 +155,14 @@ struct PlayerView: View {
             .foregroundStyle(.secondary)
         }
         .padding(.horizontal, 16)
-        .padding(.top, 10)
-        .padding(.bottom, 12)
+        .padding(.vertical, 12)
         .glassSurface(cornerRadius: 22)
+    }
+
+    private func progressFraction(width: CGFloat) -> CGFloat {
+        guard width > 0, player.duration > 0 else { return 0 }
+        let elapsed = dragPosition ?? player.elapsed
+        return min(max(CGFloat(elapsed / player.duration), 0), 1)
     }
 
     /// Botones sueltos de cristal. Van fuera del panel para no apilar cristal
