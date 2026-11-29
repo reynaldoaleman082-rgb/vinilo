@@ -6,17 +6,12 @@ jobs:
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
-      - name: API Glass en SwiftUICore
+      - name: Firma de GlassEffectContainer
         run: |
           SDK=$(xcrun --sdk iphoneos --show-sdk-path)
-          MOD="$SDK/System/Library/Frameworks/SwiftUICore.framework/Modules/SwiftUICore.swiftmodule"
-          F=$(ls "$MOD"/*-apple-ios.swiftinterface | head -1)
-          echo "Archivo: $F"
-          echo "--- glassEffect / GlassEffectContainer ---"
-          grep -n "glassEffect\|GlassEffectContainer\|glassEffectID\|glassEffectUnion\|glassEffectTransition" "$F" | head -30
-          echo "--- struct Glass y sus miembros ---"
-          grep -n "struct Glass\|public static var regular\|public static var clear\|public static var identity\|func tint\|func interactive" "$F" | head -20
-          echo "--- disponibilidad de Glass ---"
-          grep -n -B2 "public struct Glass " "$F" | head -10
-          echo "--- glassBackgroundEffect? ---"
-          grep -n "glassBackgroundEffect\|GlassBackground" "$F" | head -10
+          F=$(ls "$SDK"/System/Library/Frameworks/SwiftUICore.framework/Modules/SwiftUICore.swiftmodule/*-apple-ios.swiftinterface | head -1)
+          sed -n '9160,9180p' "$F"
+          echo "--- DefaultGlassEffectShape ---"
+          grep -n "DefaultGlassEffectShape" "$F" | head -5
+          echo "--- availability de glassEffect ---"
+          sed -n '2596,2606p' "$F"
