@@ -27,7 +27,7 @@ Spotify ni servicios de suscripción.
 Cada `push` a `main` recompila. Se descarga el nuevo `.ipa` y se reinstala; la
 biblioteca de música se conserva porque vive en la carpeta de la app.
 
-## Funciones de la versión 0.1.2
+## Funciones de la versión 0.2.0
 
 - Biblioteca local: MP3, M4A/AAC, ALAC, FLAC, WAV, AIFF, CAF.
 - Importar desde la app Archivos (selector de archivos).
@@ -39,6 +39,20 @@ biblioteca de música se conserva porque vive en la carpeta de la app.
 - Controles en pantalla de bloqueo y Centro de Control.
 - Aleatorio, repetir todo, repetir una.
 - Borrar canciones deslizando.
+
+### Cambios en 0.2.0
+
+- Liquid Glass real en iOS 26 o posterior: las barras, el reproductor
+  flotante, el panel de progreso y los botones usan `glassEffect`, que
+  transparenta, refracta y distorsiona lo que hay detrás en tiempo real. Las
+  barras del sistema (pestañas y navegación) adoptan el cristal al compilar con
+  el SDK de iOS 26.
+- El reproductor pequeño es ahora una pieza flotante, separada de los bordes,
+  para que la lista se vea pasar por detrás del cristal.
+- La pantalla completa usa la carátula desenfocada de fondo y sus controles
+  son botones de cristal; el progreso va en un panel de cristal aparte.
+- iOS 17–25 mantiene un material translúcido con borde, porque la API de
+  cristal no existe en esas versiones.
 
 ### Cambios en 0.1.2
 

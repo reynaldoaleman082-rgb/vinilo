@@ -1,25 +1,24 @@
 import SwiftUI
 
-/// Barra pequeña sobre las pestañas con la canción actual.
+/// Reproductor pequeño flotante, sobre las pestañas.
+///
+/// Es una pieza de cristal suelta (no pegada a los bordes): así se ve el
+/// contenido de la lista pasar por detrás y el cristal tiene algo real que
+/// refractar mientras se hace scroll.
 struct MiniPlayerView: View {
     @Environment(PlayerStore.self) private var player
     let onOpen: () -> Void
 
     var body: some View {
         if let track = player.currentTrack {
-            VStack(spacing: 0) {
-                ProgressView(value: progress)
-                    .progressViewStyle(.linear)
-                    .tint(.accentColor)
-                    .accessibilityLabel("Progreso de la canción")
-
-                HStack(spacing: 12) {
+            VStack(spacing: 2) {
+                HStack(spacing: 8) {
                     // Botón real para abrir el reproductor completo. Antes era un
                     // `onTapGesture` sobre toda la barra, que además se disparaba
                     // al pulsar "reproducir" o "siguiente".
                     Button(action: onOpen) {
                         HStack(spacing: 12) {
-                            ArtworkView(data: track.artwork, fixedSize: 36, cornerRadius: 6)
+                            ArtworkView(data: track.artwork, fixedSize: 38, cornerRadius: 9)
 
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(track.title)
@@ -57,11 +56,35 @@ struct MiniPlayerView: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel("Siguiente")
                 }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
+                .padding(.leading, 10)
+                .padding(.trailing, 4)
+                .padding(.top, 6)
+
+                progressBar
+                    .padding(.horizontal, 14)
+                    .padding(.bottom, 8)
             }
-            .background(.bar)
+            .glassSurface(cornerRadius: 26)
+            .padding(.horizontal, 10)
+            .padding(.bottom, 2)
         }
+    }
+
+    /// Línea fina de progreso dentro del propio cristal.
+    private var progressBar: some View {
+        GeometryReader { geometry in
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .fill(.primary.opacity(0.15))
+                Capsule()
+                    .fill(Color.accentColor)
+                    .frame(width: max(0, geometry.size.width * progress))
+            }
+        }
+        .frame(height: 3)
+        .accessibilityElement()
+        .accessibilityLabel("Progreso de la canción")
+        .accessibilityValue("\(Int(progress * 100)) por ciento")
     }
 
     private var progress: Double {

@@ -1,32 +1,62 @@
 import SwiftUI
 
 /// Pantalla completa del reproductor.
+///
+/// El fondo es la propia carátula desenfocada: da color y textura para que los
+/// paneles de cristal tengan algo real que refractar. La pantalla se fuerza en
+/// modo oscuro porque es una vista sobre imagen y así el texto siempre tiene
+/// contraste.
 struct PlayerView: View {
     @Environment(PlayerStore.self) private var player
     @Environment(\.dismiss) private var dismiss
     @State private var dragPosition: Double?
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 24) {
-                ArtworkView(data: player.currentTrack?.artwork, cornerRadius: 20)
-                    .frame(maxWidth: 320)
-                    .shadow(color: .black.opacity(0.25), radius: 20, y: 10)
+        ZStack {
+            backdrop
 
-                titles
+            NavigationStack {
+                VStack(spacing: 20) {
+                    ArtworkView(data: player.currentTrack?.artwork, cornerRadius: 22)
+                        .frame(maxWidth: 300)
+                        .shadow(color: .black.opacity(0.35), radius: 24, y: 12)
 
-                progressSection
+                    titles
 
-                controls
+                    progressPanel
 
-                Spacer(minLength: 0)
-            }
-            .padding(24)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Cerrar") { dismiss() }
+                    controls
+
+                    Spacer(minLength: 0)
+                }
+                .padding(24)
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Cerrar") { dismiss() }
+                    }
                 }
             }
+        }
+        .preferredColorScheme(.dark)
+    }
+
+    /// Carátula desenfocada de fondo, o degradado si la canción no tiene arte.
+    @ViewBuilder
+    private var backdrop: some View {
+        if let data = player.currentTrack?.artwork, let image = UIImage(data: data) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .blur(radius: 60, opaque: true)
+                .overlay(Color.black.opacity(0.55))
+                .ignoresSafeArea()
+        } else {
+            LinearGradient(
+                colors: [Color.accentColor.opacity(0.55), Color.black],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .ignoresSafeArea()
         }
     }
 
@@ -44,8 +74,9 @@ struct PlayerView: View {
         }
     }
 
-    private var progressSection: some View {
-        VStack(spacing: 8) {
+    /// Progreso y tiempos dentro de una pieza de cristal.
+    private var progressPanel: some View {
+        VStack(spacing: 4) {
             Slider(
                 value: Binding(
                     get: { dragPosition ?? player.elapsed },
@@ -71,18 +102,25 @@ struct PlayerView: View {
             .font(.caption.monospacedDigit())
             .foregroundStyle(.secondary)
         }
+        .padding(.horizontal, 16)
+        .padding(.top, 10)
+        .padding(.bottom, 12)
+        .glassSurface(cornerRadius: 22)
     }
 
+    /// Botones sueltos de cristal. Van fuera del panel para no apilar cristal
+    /// sobre cristal, que es justo lo que Apple desaconseja.
     private var controls: some View {
-        HStack(spacing: 22) {
+        HStack(spacing: 10) {
             Button {
                 player.toggleShuffle()
             } label: {
                 Image(systemName: "shuffle")
                     .font(.body)
-                    .frame(width: 32, height: 44)
-                    .foregroundStyle(player.isShuffleEnabled ? Color.accentColor : Color.secondary)
+                    .frame(width: 40, height: 40)
+                    .foregroundStyle(player.isShuffleEnabled ? Color.accentColor : Color.primary)
             }
+            .glassButtonStyle()
             .accessibilityLabel("Aleatorio")
             .accessibilityValue(player.isShuffleEnabled ? "Activado" : "Desactivado")
 
@@ -90,27 +128,30 @@ struct PlayerView: View {
                 player.previous()
             } label: {
                 Image(systemName: "backward.fill")
-                    .font(.title2)
-                    .frame(width: 40, height: 44)
+                    .font(.title3)
+                    .frame(width: 54, height: 54)
             }
+            .glassButtonStyle()
             .accessibilityLabel("Anterior")
 
             Button {
                 player.togglePlayPause()
             } label: {
-                Image(systemName: player.isPlaying ? "pause.circle.fill" : "play.circle.fill")
-                    .font(.system(size: 60))
-                    .frame(width: 68, height: 68)
+                Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                    .font(.system(size: 32, weight: .semibold))
+                    .frame(width: 72, height: 72)
             }
+            .glassButtonStyle(prominent: true)
             .accessibilityLabel(player.isPlaying ? "Pausar" : "Reproducir")
 
             Button {
                 player.next()
             } label: {
                 Image(systemName: "forward.fill")
-                    .font(.title2)
-                    .frame(width: 40, height: 44)
+                    .font(.title3)
+                    .frame(width: 54, height: 54)
             }
+            .glassButtonStyle()
             .accessibilityLabel("Siguiente")
 
             Button {
@@ -118,13 +159,13 @@ struct PlayerView: View {
             } label: {
                 Image(systemName: player.repeatMode.symbolName)
                     .font(.body)
-                    .frame(width: 32, height: 44)
-                    .foregroundStyle(player.repeatMode.isEnabled ? Color.accentColor : Color.secondary)
+                    .frame(width: 40, height: 40)
+                    .foregroundStyle(player.repeatMode.isEnabled ? Color.accentColor : Color.primary)
             }
+            .glassButtonStyle()
             .accessibilityLabel("Repetir")
             .accessibilityValue(Self.repeatDescription(player.repeatMode))
         }
-        .buttonStyle(.plain)
     }
 
     private static func formattedTime(_ seconds: TimeInterval) -> String {
