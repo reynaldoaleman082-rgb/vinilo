@@ -2,50 +2,42 @@ import SwiftUI
 
 /// Pantalla completa del reproductor.
 ///
-/// Se presenta con `fullScreenCover` desde `RootView`. Tras revisar una captura
-/// real se compactó: la carátula tiene un tope de 200 pt, los títulos bajaron
-/// de `.title3` a `.headline`, el botón central pasó de 68 a 56 pt y se quitó
-/// el `Spacer` que dejaba un gran hueco entre la carátula y los controles. El
-/// contenido queda agrupado en el centro y el cierre va arriba a la derecha.
+/// El fondo es la propia carátula desenfocada: da color y textura para que los
+/// paneles de cristal tengan algo real que refractar. La pantalla se fuerza en
+/// modo oscuro porque es una vista sobre imagen y así el texto siempre tiene
+/// contraste.
 struct PlayerView: View {
     @Environment(PlayerStore.self) private var player
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var dragPosition: Double?
 
     var body: some View {
         ZStack {
             backdrop
 
-            VStack(spacing: 0) {
-                artwork
-                    .padding(.bottom, 12)
+            NavigationStack {
+                VStack(spacing: 20) {
+                    ArtworkView(data: player.currentTrack?.artwork, cornerRadius: 22)
+                        .frame(maxWidth: 300)
+                        .shadow(color: .black.opacity(0.35), radius: 24, y: 12)
 
-                titles
+                    titles
 
-                progressPanel
-                    .padding(.top, 22)
-                    .padding(.horizontal, 8)
+                    progressPanel
 
-                controls
-                    .padding(.top, 20)
+                    controls
+
+                    Spacer(minLength: 0)
+                }
+                .padding(24)
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Cerrar") { dismiss() }
+                    }
+                }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-            closeButton
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                .padding(.trailing, 16)
-                .padding(.top, 8)
         }
         .preferredColorScheme(.dark)
-    }
-
-    private var compact: Bool {
-        dynamicTypeSize >= .xxLarge
-    }
-
-    private var artworkSide: CGFloat {
-        compact ? 176 : 200
     }
 
     /// Carátula desenfocada de fondo, o degradado si la canción no tiene arte.
@@ -68,44 +60,23 @@ struct PlayerView: View {
         }
     }
 
-    private var closeButton: some View {
-        Button { dismiss() } label: {
-            Image(systemName: "xmark")
-                .font(.system(size: 13, weight: .semibold))
-                .frame(width: 44, height: 44)
-        }
-        .glassButtonStyle()
-        .accessibilityLabel("Cerrar reproductor")
-    }
-
-    private var artwork: some View {
-        ArtworkView(data: player.currentTrack?.artwork, cornerRadius: 16)
-            .frame(width: artworkSide, height: artworkSide)
-            .shadow(color: .black.opacity(0.35), radius: 16, y: 8)
-    }
-
     private var titles: some View {
-        VStack(spacing: 3) {
+        VStack(spacing: 6) {
             Text(player.currentTrack?.title ?? "Sin reproducción")
-                .font(.headline)
+                .font(.title3.weight(.semibold))
                 .multilineTextAlignment(.center)
-                .lineLimit(2)
             Text(player.currentTrack?.displayArtist ?? "")
-                .font(.footnote)
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
-                .lineLimit(2)
-                .multilineTextAlignment(.center)
             Text(player.currentTrack?.displayAlbum ?? "")
-                .font(.caption2)
+                .font(.caption)
                 .foregroundStyle(.secondary)
-                .lineLimit(1)
         }
-        .padding(.horizontal, 24)
     }
 
     /// Progreso y tiempos dentro de una pieza de cristal.
     private var progressPanel: some View {
-        VStack(spacing: 2) {
+        VStack(spacing: 4) {
             Slider(
                 value: Binding(
                     get: { dragPosition ?? player.elapsed },
@@ -128,24 +99,25 @@ struct PlayerView: View {
                 Spacer()
                 Text(Self.formattedTime(player.duration))
             }
-            .font(.caption2.monospacedDigit())
+            .font(.caption.monospacedDigit())
             .foregroundStyle(.secondary)
         }
-        .padding(.horizontal, 14)
-        .padding(.top, 8)
-        .padding(.bottom, 10)
-        .glassSurface(cornerRadius: 18)
+        .padding(.horizontal, 16)
+        .padding(.top, 10)
+        .padding(.bottom, 12)
+        .glassSurface(cornerRadius: 22)
     }
 
-    /// Botones sueltos de cristal, fuera del panel para no apilar cristal.
+    /// Botones sueltos de cristal. Van fuera del panel para no apilar cristal
+    /// sobre cristal, que es justo lo que Apple desaconseja.
     private var controls: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 10) {
             Button {
                 player.toggleShuffle()
             } label: {
                 Image(systemName: "shuffle")
-                    .font(.footnote)
-                    .frame(width: 44, height: 44)
+                    .font(.body)
+                    .frame(width: 40, height: 40)
                     .foregroundStyle(player.isShuffleEnabled ? Color.accentColor : Color.primary)
             }
             .glassButtonStyle()
@@ -156,8 +128,8 @@ struct PlayerView: View {
                 player.previous()
             } label: {
                 Image(systemName: "backward.fill")
-                    .font(.subheadline)
-                    .frame(width: 44, height: 44)
+                    .font(.title3)
+                    .frame(width: 54, height: 54)
             }
             .glassButtonStyle()
             .accessibilityLabel("Anterior")
@@ -166,8 +138,8 @@ struct PlayerView: View {
                 player.togglePlayPause()
             } label: {
                 Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-                    .font(.system(size: 24, weight: .semibold))
-                    .frame(width: 56, height: 56)
+                    .font(.system(size: 32, weight: .semibold))
+                    .frame(width: 72, height: 72)
             }
             .glassButtonStyle(prominent: true)
             .accessibilityLabel(player.isPlaying ? "Pausar" : "Reproducir")
@@ -176,8 +148,8 @@ struct PlayerView: View {
                 player.next()
             } label: {
                 Image(systemName: "forward.fill")
-                    .font(.subheadline)
-                    .frame(width: 44, height: 44)
+                    .font(.title3)
+                    .frame(width: 54, height: 54)
             }
             .glassButtonStyle()
             .accessibilityLabel("Siguiente")
@@ -186,8 +158,8 @@ struct PlayerView: View {
                 player.cycleRepeatMode()
             } label: {
                 Image(systemName: player.repeatMode.symbolName)
-                    .font(.footnote)
-                    .frame(width: 44, height: 44)
+                    .font(.body)
+                    .frame(width: 40, height: 40)
                     .foregroundStyle(player.repeatMode.isEnabled ? Color.accentColor : Color.primary)
             }
             .glassButtonStyle()

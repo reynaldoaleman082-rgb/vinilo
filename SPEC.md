@@ -27,7 +27,7 @@ Spotify ni servicios de suscripción.
 Cada `push` a `main` recompila. Se descarga el nuevo `.ipa` y se reinstala; la
 biblioteca de música se conserva porque vive en la carpeta de la app.
 
-## Funciones de la versión 0.2.4
+## Funciones de la versión 0.2.3
 
 - Biblioteca local: MP3, M4A/AAC, ALAC, FLAC, WAV, AIFF, CAF.
 - Importar desde la app Archivos (selector de archivos).
@@ -39,17 +39,6 @@ biblioteca de música se conserva porque vive en la carpeta de la app.
 - Controles en pantalla de bloqueo y Centro de Control.
 - Aleatorio, repetir todo, repetir una.
 - Borrar canciones deslizando.
-
-### Cambios en 0.2.4
-
-- Compactado el reproductor grande según una captura real del iPhone: carátula
-  con tope de 200 pt (antes hasta 300), título en `.headline` (antes
-  `.title3`), botón central de 56 pt (antes 68) y controles de 44 pt.
-- Quitado el `Spacer` que dejaba un hueco oscuro grande entre la carátula y
-  los controles: el contenido queda agrupado en el centro y el botón de cierre
-  va arriba a la derecha.
-- Artista y álbum con fuentes más pequeñas y hasta dos líneas para evitar el
-  truncado visto en la captura.
 
 ### Cambios en 0.2.3
 
