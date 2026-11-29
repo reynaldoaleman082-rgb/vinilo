@@ -56,13 +56,15 @@ struct MiniPlayerView: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel("Siguiente")
                 }
-                .padding(.leading, 10)
-                .padding(.trailing, 4)
-                .padding(.top, 6)
+                // Mismos márgenes a izquierda y derecha que la barra de
+                // progreso: antes había 10/4 arriba y 14/14 abajo, y el
+                // contenido parecía descentrado dentro del cristal.
+                .padding(.horizontal, 12)
+                .padding(.top, 8)
 
                 progressBar
-                    .padding(.horizontal, 14)
-                    .padding(.bottom, 8)
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 10)
             }
             .glassSurface(cornerRadius: 26)
             .padding(.horizontal, 10)

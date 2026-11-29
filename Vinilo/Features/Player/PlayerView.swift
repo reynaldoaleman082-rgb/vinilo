@@ -2,10 +2,12 @@ import SwiftUI
 
 /// Pantalla completa del reproductor.
 ///
-/// El fondo es la propia carátula desenfocada: da color y textura para que los
-/// paneles de cristal tengan algo real que refractar. La pantalla se fuerza en
-/// modo oscuro porque es una vista sobre imagen y así el texto siempre tiene
-/// contraste.
+/// No usa `NavigationStack`: su fondo opaco tapaba la carátula desenfocada que
+/// hay detrás del cristal. Aquí el fondo y el contenido conviven en un
+/// `ZStack` y el cierre es un botón propio, colocado arriba a la derecha.
+///
+/// El `Spacer` va entre los títulos y el progreso (no al final): así la
+/// carátula queda arriba y los controles cerca del pie, sin hueco muerto.
 struct PlayerView: View {
     @Environment(PlayerStore.self) private var player
     @Environment(\.dismiss) private var dismiss
@@ -15,27 +17,25 @@ struct PlayerView: View {
         ZStack {
             backdrop
 
-            NavigationStack {
-                VStack(spacing: 20) {
-                    ArtworkView(data: player.currentTrack?.artwork, cornerRadius: 22)
-                        .frame(maxWidth: 300)
-                        .shadow(color: .black.opacity(0.35), radius: 24, y: 12)
+            VStack(spacing: 0) {
+                closeButton
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .padding(.bottom, 8)
 
-                    titles
+                artwork
 
-                    progressPanel
+                titles
+                    .padding(.top, 18)
 
-                    controls
+                Spacer(minLength: 16)
 
-                    Spacer(minLength: 0)
-                }
-                .padding(24)
-                .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button("Cerrar") { dismiss() }
-                    }
-                }
+                progressPanel
+
+                controls
+                    .padding(.top, 26)
+                    .padding(.bottom, 10)
             }
+            .padding(.horizontal, 24)
         }
         .preferredColorScheme(.dark)
     }
@@ -58,6 +58,23 @@ struct PlayerView: View {
             )
             .ignoresSafeArea()
         }
+    }
+
+    private var closeButton: some View {
+        Button { dismiss() } label: {
+            Image(systemName: "xmark")
+                .font(.system(size: 15, weight: .semibold))
+                .frame(width: 44, height: 44)
+        }
+        .glassButtonStyle()
+        .accessibilityLabel("Cerrar reproductor")
+    }
+
+    private var artwork: some View {
+        ArtworkView(data: player.currentTrack?.artwork, cornerRadius: 22)
+            .frame(maxWidth: 280)
+            .shadow(color: .black.opacity(0.35), radius: 24, y: 12)
+            .padding(.top, 12)
     }
 
     private var titles: some View {
@@ -117,7 +134,7 @@ struct PlayerView: View {
             } label: {
                 Image(systemName: "shuffle")
                     .font(.body)
-                    .frame(width: 40, height: 40)
+                    .frame(width: 44, height: 44)
                     .foregroundStyle(player.isShuffleEnabled ? Color.accentColor : Color.primary)
             }
             .glassButtonStyle()
@@ -159,7 +176,7 @@ struct PlayerView: View {
             } label: {
                 Image(systemName: player.repeatMode.symbolName)
                     .font(.body)
-                    .frame(width: 40, height: 40)
+                    .frame(width: 44, height: 44)
                     .foregroundStyle(player.repeatMode.isEnabled ? Color.accentColor : Color.primary)
             }
             .glassButtonStyle()
