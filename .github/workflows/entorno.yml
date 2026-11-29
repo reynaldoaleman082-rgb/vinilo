@@ -1,0 +1,12 @@
+name: Entorno
+on: workflow_dispatch
+jobs:
+  info:
+    runs-on: macos-15
+    steps:
+      - name: Versiones de Xcode y SDK
+        run: |
+          xcodebuild -version
+          echo "SDK iOS: $(xcrun --sdk iphoneos --show-sdk-version)"
+          echo "SDK simulador: $(xcrun --sdk iphonesimulator --show-sdk-version)"
+          ls /Applications | grep -i xcode || true
