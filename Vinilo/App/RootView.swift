@@ -27,9 +27,11 @@ struct RootView: View {
                     Label("Ajustes", systemImage: "gearshape")
                 }
         }
-        .sheet(isPresented: $playerSheet.isPresented) {
+        // El reproductor ocupa la pantalla completa. Con `.sheet` se veía como
+        // una hoja de detalle (grande, con asa y márgenes); así se presenta a
+        // pantalla completa y el layout propio de PlayerView manda.
+        .fullScreenCover(isPresented: $playerSheet.isPresented) {
             PlayerView()
-                .presentationDetents([.large])
         }
         .task {
             // Se carga una sola vez al abrir la app.

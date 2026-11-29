@@ -27,7 +27,7 @@ Spotify ni servicios de suscripción.
 Cada `push` a `main` recompila. Se descarga el nuevo `.ipa` y se reinstala; la
 biblioteca de música se conserva porque vive en la carpeta de la app.
 
-## Funciones de la versión 0.2.2
+## Funciones de la versión 0.2.3
 
 - Biblioteca local: MP3, M4A/AAC, ALAC, FLAC, WAV, AIFF, CAF.
 - Importar desde la app Archivos (selector de archivos).
@@ -39,6 +39,13 @@ biblioteca de música se conserva porque vive en la carpeta de la app.
 - Controles en pantalla de bloqueo y Centro de Control.
 - Aleatorio, repetir todo, repetir una.
 - Borrar canciones deslizando.
+
+### Cambios en 0.2.3
+
+- El reproductor grande ya no se abre como una hoja (`sheet` con detalle
+  `.large`), sino a pantalla completa (`fullScreenCover`). Era la causa de que
+  pareciera grande y con márgenes de hoja, aunque se hubiera ajustado su
+  contenido.
 
 ### Cambios en 0.2.2
 
