@@ -6,12 +6,56 @@ jobs:
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
-      - name: Firma de GlassEffectContainer
+      - name: Comprobar que el codigo de cristal compila
         run: |
-          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
-          F=$(ls "$SDK"/System/Library/Frameworks/SwiftUICore.framework/Modules/SwiftUICore.swiftmodule/*-apple-ios.swiftinterface | head -1)
-          sed -n '9160,9180p' "$F"
-          echo "--- DefaultGlassEffectShape ---"
-          grep -n "DefaultGlassEffectShape" "$F" | head -5
-          echo "--- availability de glassEffect ---"
-          sed -n '2596,2606p' "$F"
+          cat > /tmp/cristal.swift <<'SWIFT'
+          import SwiftUI
+
+          // Patron real que va a usar la app: disponible en iOS 26, con
+          // alternativa para iOS 17-25.
+          struct PanelModifier: ViewModifier {
+              var cornerRadius: CGFloat = 24
+              var tint: Color?
+
+              @ViewBuilder
+              func body(content: Content) -> some View {
+                  let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                  if #available(iOS 26.0, *) {
+                      var glass: Glass = .regular
+                      if let tint { glass = glass.tint(tint) }
+                      content
+                          .glassEffect(glass.interactive(), in: shape)
+                  } else {
+                      content
+                          .background(.ultraThinMaterial, in: shape)
+                          .overlay(shape.strokeBorder(.white.opacity(0.18), lineWidth: 1))
+                  }
+              }
+          }
+
+          @available(iOS 26.0, *)
+          struct Agrupado: View {
+              var body: some View {
+                  GlassEffectContainer(spacing: 12) {
+                      Text("a").glassEffect(.clear, in: .capsule)
+                      Text("b").glassEffect(.regular.tint(.blue), in: .rect(cornerRadius: 16))
+                  }
+              }
+          }
+
+          struct Botones: View {
+              var body: some View {
+                  HStack {
+                      Button("hola") {}.buttonStyle(.glass)
+                      Button("adios") {}.buttonStyle(.glassProminent)
+                  }
+              }
+          }
+
+          struct Vista: View {
+              var body: some View {
+                  VStack { Text("x") }.modifier(PanelModifier(tint: .blue))
+              }
+          }
+          SWIFT
+          xcrun -sdk iphoneos swiftc -target arm64-apple-ios17.0 -typecheck /tmp/cristal.swift && echo "COMPILA OK contra iOS 17"
