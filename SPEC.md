@@ -27,7 +27,7 @@ Spotify ni servicios de suscripción.
 Cada `push` a `main` recompila. Se descarga el nuevo `.ipa` y se reinstala; la
 biblioteca de música se conserva porque vive en la carpeta de la app.
 
-## Funciones de la versión 0.2.1
+## Funciones de la versión 0.2.2
 
 - Biblioteca local: MP3, M4A/AAC, ALAC, FLAC, WAV, AIFF, CAF.
 - Importar desde la app Archivos (selector de archivos).
@@ -39,6 +39,15 @@ biblioteca de música se conserva porque vive en la carpeta de la app.
 - Controles en pantalla de bloqueo y Centro de Control.
 - Aleatorio, repetir todo, repetir una.
 - Borrar canciones deslizando.
+
+### Cambios en 0.2.2
+
+- Adaptado el reproductor grande al dispositivo y al tamaño de texto del
+  sistema: la carátula es cuadrada con un tope proporcional a la pantalla, los
+  textos usan estilos dinámicos y los botones conservan 44 pt sin crecer con el
+  texto. En pantallas bajas o con texto muy ampliado se compacta el layout.
+- El tamaño se mide con `onGeometryChange`; en el primer render se usa un valor
+  seguro para evitar una carátula diminuta.
 
 ### Cambios en 0.2.1
 
