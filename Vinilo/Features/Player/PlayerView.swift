@@ -2,10 +2,9 @@ import SwiftUI
 
 /// Pantalla completa del reproductor.
 ///
-/// El fondo es la propia carátula desenfocada: da color y textura para que los
-/// paneles de cristal tengan algo real que refractar. La pantalla se fuerza en
-/// modo oscuro porque es una vista sobre imagen y así el texto siempre tiene
-/// contraste.
+/// Se presenta con `NavigationStack` y barra de herramientas superior que
+/// contiene el botón "Cerrar". El layout respeta el safe area y los textos
+/// se truncan con puntos suspensivos cuando son demasiado largos.
 struct PlayerView: View {
     @Environment(PlayerStore.self) private var player
     @Environment(\.dismiss) private var dismiss
@@ -65,12 +64,16 @@ struct PlayerView: View {
             Text(player.currentTrack?.title ?? "Sin reproducción")
                 .font(.title3.weight(.semibold))
                 .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .truncationMode(.tail)
             Text(player.currentTrack?.displayArtist ?? "")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
-            Text(player.currentTrack?.displayAlbum ?? "")
+                .lineLimit(1)
+            Text(player.currentTrack?.displayAlbum ?? "Álbum desconocido")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+                .lineLimit(1)
         }
     }
 
