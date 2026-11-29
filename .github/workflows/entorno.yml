@@ -6,20 +6,16 @@ jobs:
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
-      - name: Versiones y API de cristal
+      - name: Buscar API Glass en SwiftUI
         run: |
-          xcodebuild -version
-          echo "SDK iOS: $(xcrun --sdk iphoneos --show-sdk-version)"
           SDK=$(xcrun --sdk iphoneos --show-sdk-path)
           MOD="$SDK/System/Library/Frameworks/SwiftUI.framework/Modules/SwiftUI.swiftmodule"
-          ls "$MOD" | head -5
-          echo "--- nombres de API de cristal ---"
-          grep -ho "glassEffect[A-Za-z]*" "$MOD"/*.swiftinterface 2>/dev/null | sort -u | head -20
-          grep -ho "GlassEffectContainer[A-Za-z]*" "$MOD"/*.swiftinterface 2>/dev/null | sort -u | head -10
-          grep -ho "Glass\.[a-zA-Z]*" "$MOD"/*.swiftinterface 2>/dev/null | sort -u | head -20
-          echo "--- firmas de glassEffect ---"
-          grep -h "func glassEffect" "$MOD"/*.swiftinterface 2>/dev/null | sed 's/^ *//' | sort -u | head -12
-          echo "--- estilos de boton ---"
-          grep -ho "static var glass[A-Za-z]*\|struct Glass[A-Za-z]*ButtonStyle" "$MOD"/*.swiftinterface 2>/dev/null | sort -u | head -10
-          echo "--- simuladores ---"
-          xcrun simctl list devices available | grep -E "iPhone (16|17)" | head -8
+          ls -lh "$MOD" | head
+          F=$(ls "$MOD"/*-apple-ios.swiftinterface | head -1)
+          echo "Archivo: $F  ($(wc -l < "$F") lineas)"
+          echo "--- lineas con 'Glass' ---"
+          grep -n "Glass" "$F" | sed 's/^ *//' | head -40
+          echo "--- lineas con 'lassEffect' ---"
+          grep -n "lassEffect" "$F" | head -20
+          echo "--- conteo ---"
+          grep -c "Glass" "$F" || true
