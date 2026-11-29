@@ -43,6 +43,7 @@ struct LibraryView: View {
     private var content: some View {
         if library.isLoading && library.tracks.isEmpty {
             ProgressView("Leyendo la biblioteca…")
+                .modifier(MiniPlayerInset())
         } else if library.tracks.isEmpty {
             ContentUnavailableView {
                 Label("Sin música todavía", systemImage: "music.note")
@@ -54,8 +55,11 @@ struct LibraryView: View {
                 }
                 .buttonStyle(.borderedProminent)
             }
+            .modifier(MiniPlayerInset())
         } else if library.filteredTracks.isEmpty {
+            // El reproductor sigue visible aunque la búsqueda no dé resultados.
             ContentUnavailableView.search(text: library.searchText)
+                .modifier(MiniPlayerInset())
         } else {
             trackList
         }

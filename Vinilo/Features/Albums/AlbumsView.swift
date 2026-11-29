@@ -15,6 +15,7 @@ struct AlbumsView: View {
                         systemImage: "square.stack",
                         description: Text("Los álbumes aparecen cuando tu música tiene etiquetas.")
                     )
+                    .modifier(MiniPlayerInset())
                 } else {
                     ScrollView {
                         LazyVGrid(columns: columns, spacing: 20) {
