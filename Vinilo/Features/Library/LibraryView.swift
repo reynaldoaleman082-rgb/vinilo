@@ -84,5 +84,8 @@ struct LibraryView: View {
             }
         }
         .listStyle(.plain)
+        // El reproductor pequeño se aplica a la lista (no al NavigationStack):
+        // así el último tema se puede desplazar por encima de él.
+        .modifier(MiniPlayerInset())
     }
 }

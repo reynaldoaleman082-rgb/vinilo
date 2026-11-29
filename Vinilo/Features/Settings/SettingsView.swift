@@ -28,6 +28,7 @@ struct SettingsView: View {
                     LabeledContent("Versión", value: Self.appVersion)
                 }
             }
+            .modifier(MiniPlayerInset())
             .navigationTitle("Ajustes")
         }
     }

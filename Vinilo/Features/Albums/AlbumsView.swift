@@ -27,6 +27,7 @@ struct AlbumsView: View {
                         }
                         .padding()
                     }
+                    .modifier(MiniPlayerInset())
                     .navigationDestination(for: AlbumGroup.self) { album in
                         AlbumDetailView(album: album)
                     }
@@ -103,6 +104,7 @@ struct AlbumDetailView: View {
                 }
             }
         }
+        .modifier(MiniPlayerInset())
         .navigationTitle(album.title)
         .navigationBarTitleDisplayMode(.inline)
     }

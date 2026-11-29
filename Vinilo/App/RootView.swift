@@ -1,31 +1,33 @@
 import SwiftUI
 
 /// Estructura principal: tres pestañas y el reproductor pequeño siempre visible.
+///
+/// El reproductor pequeño no se inserta aquí: cada pantalla con scroll lo
+/// coloca con `MiniPlayerInset` para que su contenido reserve el hueco.
 struct RootView: View {
     @Environment(LibraryStore.self) private var library
-    @State private var isPlayerPresented = false
+    @Environment(PlayerSheet.self) private var playerSheet
 
     var body: some View {
+        @Bindable var playerSheet = playerSheet
+
         TabView {
             LibraryView()
                 .tabItem {
                     Label("Canciones", systemImage: "music.note.list")
                 }
-                .modifier(MiniPlayerInset(isPlayerPresented: $isPlayerPresented))
 
             AlbumsView()
                 .tabItem {
                     Label("Álbumes", systemImage: "square.stack")
                 }
-                .modifier(MiniPlayerInset(isPlayerPresented: $isPlayerPresented))
 
             SettingsView()
                 .tabItem {
                     Label("Ajustes", systemImage: "gearshape")
                 }
-                .modifier(MiniPlayerInset(isPlayerPresented: $isPlayerPresented))
         }
-        .sheet(isPresented: $isPlayerPresented) {
+        .sheet(isPresented: $playerSheet.isPresented) {
             PlayerView()
                 .presentationDetents([.large])
         }

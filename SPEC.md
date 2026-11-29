@@ -27,7 +27,7 @@ Spotify ni servicios de suscripción.
 Cada `push` a `main` recompila. Se descarga el nuevo `.ipa` y se reinstala; la
 biblioteca de música se conserva porque vive en la carpeta de la app.
 
-## Funciones de la versión 0.1.1
+## Funciones de la versión 0.1.2
 
 - Biblioteca local: MP3, M4A/AAC, ALAC, FLAC, WAV, AIFF, CAF.
 - Importar desde la app Archivos (selector de archivos).
@@ -39,6 +39,14 @@ biblioteca de música se conserva porque vive en la carpeta de la app.
 - Controles en pantalla de bloqueo y Centro de Control.
 - Aleatorio, repetir todo, repetir una.
 - Borrar canciones deslizando.
+
+### Cambios en 0.1.2
+
+- La última canción de la lista ya no queda debajo del reproductor pequeño.
+  El reproductor se inserta ahora en la propia lista (y en la rejilla de
+  álbumes, el detalle de álbum y los ajustes), no en el `NavigationStack`, de
+  modo que el contenido reserva su altura y la última fila se puede desplazar
+  por encima.
 
 ### Cambios en 0.1.1
 
