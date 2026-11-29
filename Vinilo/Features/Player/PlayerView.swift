@@ -2,71 +2,50 @@ import SwiftUI
 
 /// Pantalla completa del reproductor.
 ///
-/// Se presenta como `fullScreenCover`, así que no necesita `NavigationStack`.
-/// El fondo y el contenido conviven en un `ZStack` y el cierre es un botón
-/// propio, colocado arriba a la derecha.
-///
-/// El tamaño se adapta al dispositivo y al contenido: la carátula es cuadrada
-/// con un tope, los textos usan estilos dinámicos y los botones conservan un
-/// mínimo de 44 pt sin crecer con el texto del sistema. Se mide la pantalla con
-/// `onGeometryChange` (un `GeometryReader` envolviendo daba 0 de alto al primer
-/// render y podía dejar la carátula diminuta).
+/// Se presenta con `fullScreenCover` desde `RootView`. Tras revisar una captura
+/// real se compactó: la carátula tiene un tope de 200 pt, los títulos bajaron
+/// de `.title3` a `.headline`, el botón central pasó de 68 a 56 pt y se quitó
+/// el `Spacer` que dejaba un gran hueco entre la carátula y los controles. El
+/// contenido queda agrupado en el centro y el cierre va arriba a la derecha.
 struct PlayerView: View {
     @Environment(PlayerStore.self) private var player
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var dragPosition: Double?
-    @State private var screenSize: CGSize = .zero
 
     var body: some View {
         ZStack {
             backdrop
 
             VStack(spacing: 0) {
-                closeButton
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .padding(.bottom, isCompact ? 4 : 10)
-
                 artwork
-                    .padding(.top, isCompact ? 6 : 12)
+                    .padding(.bottom, 12)
 
                 titles
-                    .padding(.top, isCompact ? 12 : 18)
-                    .padding(.horizontal, isCompact ? 8 : 16)
-
-                Spacer(minLength: isCompact ? 8 : 20)
 
                 progressPanel
-                    .padding(.horizontal, isCompact ? 4 : 16)
+                    .padding(.top, 22)
+                    .padding(.horizontal, 8)
 
                 controls
-                    .padding(.top, isCompact ? 14 : 26)
-                    .padding(.bottom, isCompact ? 4 : 12)
+                    .padding(.top, 20)
             }
-            .padding(.horizontal, isCompact ? 16 : 24)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-        .onGeometryChange(for: CGSize.self) { geometry in
-            geometry.size
-        } action: { newSize in
-            screenSize = newSize
+
+            closeButton
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                .padding(.trailing, 16)
+                .padding(.top, 8)
         }
         .preferredColorScheme(.dark)
     }
 
-    /// En pantallas bajas o con texto muy ampliado se compacta el layout para
-    /// que no se corten los controles. Si aún no hay medida, se asume pantalla
-    /// normal para no arrancar con una carátula diminuta.
-    private var isCompact: Bool {
-        guard screenSize != .zero else { return false }
-        return screenSize.height < 700 || dynamicTypeSize >= .xxLarge
+    private var compact: Bool {
+        dynamicTypeSize >= .xxLarge
     }
 
     private var artworkSide: CGFloat {
-        guard screenSize != .zero else { return 280 }
-        let ratio: CGFloat = isCompact ? 0.32 : 0.40
-        let limit: CGFloat = isCompact ? 220 : 300
-        return min(max(screenSize.height * ratio, 120), limit)
+        compact ? 176 : 200
     }
 
     /// Carátula desenfocada de fondo, o degradado si la canción no tiene arte.
@@ -92,7 +71,7 @@ struct PlayerView: View {
     private var closeButton: some View {
         Button { dismiss() } label: {
             Image(systemName: "xmark")
-                .font(.system(size: isCompact ? 13 : 15, weight: .semibold))
+                .font(.system(size: 13, weight: .semibold))
                 .frame(width: 44, height: 44)
         }
         .glassButtonStyle()
@@ -100,31 +79,33 @@ struct PlayerView: View {
     }
 
     private var artwork: some View {
-        ArtworkView(data: player.currentTrack?.artwork, cornerRadius: isCompact ? 16 : 22)
+        ArtworkView(data: player.currentTrack?.artwork, cornerRadius: 16)
             .frame(width: artworkSide, height: artworkSide)
-            .shadow(color: .black.opacity(0.35), radius: isCompact ? 16 : 24, y: 10)
+            .shadow(color: .black.opacity(0.35), radius: 16, y: 8)
     }
 
     private var titles: some View {
-        VStack(spacing: isCompact ? 4 : 6) {
+        VStack(spacing: 3) {
             Text(player.currentTrack?.title ?? "Sin reproducción")
-                .font(.title3.weight(.semibold))
+                .font(.headline)
                 .multilineTextAlignment(.center)
-                .lineLimit(isCompact ? 1 : 2)
+                .lineLimit(2)
             Text(player.currentTrack?.displayArtist ?? "")
-                .font(.subheadline)
+                .font(.footnote)
                 .foregroundStyle(.secondary)
-                .lineLimit(1)
+                .lineLimit(2)
+                .multilineTextAlignment(.center)
             Text(player.currentTrack?.displayAlbum ?? "")
-                .font(.caption)
+                .font(.caption2)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
         }
+        .padding(.horizontal, 24)
     }
 
     /// Progreso y tiempos dentro de una pieza de cristal.
     private var progressPanel: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: 2) {
             Slider(
                 value: Binding(
                     get: { dragPosition ?? player.elapsed },
@@ -147,24 +128,23 @@ struct PlayerView: View {
                 Spacer()
                 Text(Self.formattedTime(player.duration))
             }
-            .font(.caption.monospacedDigit())
+            .font(.caption2.monospacedDigit())
             .foregroundStyle(.secondary)
         }
-        .padding(.horizontal, isCompact ? 12 : 16)
-        .padding(.top, isCompact ? 8 : 10)
-        .padding(.bottom, isCompact ? 10 : 12)
-        .glassSurface(cornerRadius: isCompact ? 18 : 22)
+        .padding(.horizontal, 14)
+        .padding(.top, 8)
+        .padding(.bottom, 10)
+        .glassSurface(cornerRadius: 18)
     }
 
-    /// Botones sueltos de cristal. Van fuera del panel para no apilar cristal
-    /// sobre cristal, que es justo lo que Apple desaconseja.
+    /// Botones sueltos de cristal, fuera del panel para no apilar cristal.
     private var controls: some View {
-        HStack(spacing: isCompact ? 6 : 10) {
+        HStack(spacing: 8) {
             Button {
                 player.toggleShuffle()
             } label: {
                 Image(systemName: "shuffle")
-                    .font(.body)
+                    .font(.footnote)
                     .frame(width: 44, height: 44)
                     .foregroundStyle(player.isShuffleEnabled ? Color.accentColor : Color.primary)
             }
@@ -176,8 +156,8 @@ struct PlayerView: View {
                 player.previous()
             } label: {
                 Image(systemName: "backward.fill")
-                    .font(.title3)
-                    .frame(width: isCompact ? 46 : 54, height: isCompact ? 46 : 54)
+                    .font(.subheadline)
+                    .frame(width: 44, height: 44)
             }
             .glassButtonStyle()
             .accessibilityLabel("Anterior")
@@ -186,8 +166,8 @@ struct PlayerView: View {
                 player.togglePlayPause()
             } label: {
                 Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-                    .font(.system(size: isCompact ? 26 : 30, weight: .semibold))
-                    .frame(width: isCompact ? 60 : 68, height: isCompact ? 60 : 68)
+                    .font(.system(size: 24, weight: .semibold))
+                    .frame(width: 56, height: 56)
             }
             .glassButtonStyle(prominent: true)
             .accessibilityLabel(player.isPlaying ? "Pausar" : "Reproducir")
@@ -196,8 +176,8 @@ struct PlayerView: View {
                 player.next()
             } label: {
                 Image(systemName: "forward.fill")
-                    .font(.title3)
-                    .frame(width: isCompact ? 46 : 54, height: isCompact ? 46 : 54)
+                    .font(.subheadline)
+                    .frame(width: 44, height: 44)
             }
             .glassButtonStyle()
             .accessibilityLabel("Siguiente")
@@ -206,7 +186,7 @@ struct PlayerView: View {
                 player.cycleRepeatMode()
             } label: {
                 Image(systemName: player.repeatMode.symbolName)
-                    .font(.body)
+                    .font(.footnote)
                     .frame(width: 44, height: 44)
                     .foregroundStyle(player.repeatMode.isEnabled ? Color.accentColor : Color.primary)
             }
