@@ -3,10 +3,18 @@ import XCTest
 @testable import Vinilo
 
 /// Renderiza el reproductor con una pista de prueba para revisar el layout en CI.
-/// No comprueba píxeles: solo genera una imagen que se sube como artefacto.
+/// No comprueba píxeles: solo genera imágenes que se suben como artefacto.
 @MainActor
 final class PlayerSnapshotTests: XCTestCase {
     func testRenderPlayer() throws {
+        try render(dynamicTypeSize: .large, name: "player-snapshot.png")
+    }
+
+    func testRenderPlayerAccessibility() throws {
+        try render(dynamicTypeSize: .accessibility3, name: "player-snapshot-large.png")
+    }
+
+    private func render(dynamicTypeSize: DynamicTypeSize, name: String) throws {
         let track = Track(
             id: "snapshot",
             url: URL(fileURLWithPath: "/tmp/vinilo-snapshot.mp3"),
@@ -23,6 +31,7 @@ final class PlayerSnapshotTests: XCTestCase {
 
         let player = PlayerContent(onClose: {})
             .environment(store)
+            .dynamicTypeSize(dynamicTypeSize)
             .frame(width: 393, height: 852)
 
         let renderer = ImageRenderer(content: player)
@@ -31,7 +40,6 @@ final class PlayerSnapshotTests: XCTestCase {
         let data = try XCTUnwrap(image.pngData())
 
         let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        let output = documents.appendingPathComponent("player-snapshot.png")
-        try data.write(to: output)
+        try data.write(to: documents.appendingPathComponent(name))
     }
 }

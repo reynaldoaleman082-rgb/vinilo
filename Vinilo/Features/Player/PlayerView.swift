@@ -27,7 +27,15 @@ struct PlayerView: View {
                 .resizable()
                 .scaledToFill()
                 .blur(radius: 60, opaque: true)
-                .overlay(Color.black.opacity(0.55))
+                // Degradado en vez de un velo fijo: oscurece más la zona de
+                // textos y asegura contraste incluso con carátulas claras.
+                .overlay(
+                    LinearGradient(
+                        colors: [Color.black.opacity(0.45), Color.black.opacity(0.78)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
                 .ignoresSafeArea()
         } else {
             LinearGradient(
@@ -44,9 +52,22 @@ struct PlayerView: View {
 /// renderizarlo en las pruebas de snapshot.
 struct PlayerContent: View {
     @Environment(PlayerStore.self) private var player
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let onClose: () -> Void
 
     var body: some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                // Con texto muy grande el contenido no cabe: se permite scroll
+                // en lugar de recortar la carátula o los controles.
+                ScrollView { content }
+            } else {
+                content
+            }
+        }
+    }
+
+    private var content: some View {
         VStack(spacing: 16) {
             closeButton
 
@@ -66,6 +87,7 @@ struct PlayerContent: View {
         .padding(.horizontal, 24)
         .padding(.top, 6)
         .padding(.bottom, 28)
+        .frame(maxWidth: .infinity)
     }
 
     /// Cierre explícito y opaco: la barra de navegación de una hoja no lo muestra.
@@ -79,9 +101,10 @@ struct PlayerContent: View {
                 }
                 .font(.subheadline.weight(.semibold))
                 .padding(.horizontal, 14)
-                .padding(.vertical, 8)
-                .background(Color.black.opacity(0.45), in: Capsule())
+                .frame(minHeight: 44)
+                .background(Color.black.opacity(0.60), in: Capsule())
                 .overlay(Capsule().stroke(Color.white.opacity(0.35), lineWidth: 1))
+                .contentShape(Capsule())
             }
             .foregroundStyle(.primary)
             .accessibilityLabel("Cerrar reproductor")
@@ -99,14 +122,14 @@ struct PlayerContent: View {
 
             Text(player.currentTrack?.displayArtist ?? "Artista desconocido")
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.white.opacity(0.82))
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .frame(maxWidth: .infinity)
 
             Text(player.currentTrack?.displayAlbum ?? "Álbum desconocido")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.white.opacity(0.82))
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .frame(maxWidth: .infinity)
@@ -121,18 +144,19 @@ struct PlayerContent: View {
 
                 ZStack(alignment: .leading) {
                     Capsule()
-                        .fill(Color.white.opacity(0.28))
+                        .fill(Color.white.opacity(0.18))
+                        .frame(height: 8)
 
                     Capsule()
                         .fill(Color.accentColor)
-                        .frame(width: fill)
+                        .frame(width: fill, height: 8)
 
                     Circle()
                         .fill(Color.white)
-                        .frame(width: 12, height: 12)
-                        .offset(x: max(0, fill - 6))
+                        .frame(width: 16, height: 16)
+                        .offset(x: fill - 8)
                 }
-                .frame(height: 8)
+                .frame(maxHeight: .infinity)
                 .contentShape(Rectangle())
                 .gesture(
                     DragGesture(minimumDistance: 0)
@@ -149,7 +173,7 @@ struct PlayerContent: View {
                         }
                 )
             }
-            .frame(height: 8)
+            .frame(height: 44)
             .accessibilityLabel("Posición de la canción")
             .accessibilityValue(
                 "\(Self.formattedTime(dragPosition ?? player.elapsed)) de \(Self.formattedTime(player.duration))"
@@ -169,7 +193,7 @@ struct PlayerContent: View {
                 Text(Self.formattedTime(player.duration))
             }
             .font(.caption.monospacedDigit())
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Color.white.opacity(0.75))
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
