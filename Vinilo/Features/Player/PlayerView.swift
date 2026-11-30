@@ -79,7 +79,7 @@ struct PlayerContent: View {
             Spacer(minLength: 8)
 
             ArtworkView(data: player.currentTrack?.artwork, cornerRadius: 22)
-                .frame(maxWidth: 320, maxHeight: 320)
+                .frame(maxWidth: 345, maxHeight: 345)
                 .shadow(color: .black.opacity(0.35), radius: 24, y: 12)
 
             titles

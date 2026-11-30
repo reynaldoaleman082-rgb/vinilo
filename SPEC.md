@@ -45,7 +45,8 @@ biblioteca de música se conserva porque vive en la carpeta de la app.
 - El bloque central queda centrado: dos separadores flexibles e iguales en
   lugar de uno solo, así el hueco entre el progreso y los controles se reparte
   (antes eran ~150 pt vacíos en un punto).
-- La carátula crece hasta 320 pt y el panel de progreso se alinea con ella.
+- La carátula crece hasta el ancho disponible (345 pt) y absorbe el aire que
+  sobraba; el panel de progreso queda a 320 pt para que la barra siga corta.
 - El título va a una sola línea y se corta con "..." cuando el nombre es largo,
   sin empujar el resto del reproductor.
 - Build 12.
