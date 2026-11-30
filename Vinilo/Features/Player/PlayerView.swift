@@ -1,36 +1,19 @@
 import SwiftUI
 
 /// Reproductor grande: se presenta como hoja `.large` desde `RootView`.
-/// El botón "Cerrar" va visible arriba, el progreso lleva relleno de color y
+/// El botón "Cerrar" va visible arriba, el progreso tiene un ancho limitado y
 /// los controles quedan en la parte inferior con margen del safe area.
 struct PlayerView: View {
     @Environment(PlayerStore.self) private var player
     @Environment(\.dismiss) private var dismiss
-    @State private var dragPosition: Double?
 
     var body: some View {
         ZStack {
             backdrop
 
             NavigationStack {
-                VStack(spacing: 16) {
-                    closeButton
-
-                    ArtworkView(data: player.currentTrack?.artwork, cornerRadius: 22)
-                        .frame(maxWidth: 300)
-                        .shadow(color: .black.opacity(0.35), radius: 24, y: 12)
-
-                    titles
-
-                    progressPanel
-
-                    Spacer(minLength: 12)
-
-                    controls
-                }
-                .padding(.horizontal, 24)
-                .padding(.top, 6)
-                .padding(.bottom, 28)
+                PlayerContent(onClose: { dismiss() })
+                    .environment(player)
             }
         }
         .preferredColorScheme(.dark)
@@ -55,20 +38,52 @@ struct PlayerView: View {
             .ignoresSafeArea()
         }
     }
+}
 
-    /// Cierre explícito: la barra de navegación de una hoja grande no lo muestra.
+/// Contenido del reproductor, separado del `NavigationStack` para poder
+/// renderizarlo en las pruebas de snapshot.
+struct PlayerContent: View {
+    @Environment(PlayerStore.self) private var player
+    let onClose: () -> Void
+
+    var body: some View {
+        VStack(spacing: 16) {
+            closeButton
+
+            ArtworkView(data: player.currentTrack?.artwork, cornerRadius: 22)
+                .frame(maxWidth: 300)
+                .shadow(color: .black.opacity(0.35), radius: 24, y: 12)
+
+            titles
+
+            progressPanel
+                .frame(maxWidth: 300)
+
+            Spacer(minLength: 12)
+
+            controls
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 6)
+        .padding(.bottom, 28)
+    }
+
+    /// Cierre explícito y opaco: la barra de navegación de una hoja no lo muestra.
     private var closeButton: some View {
         HStack {
             Spacer()
-            Button {
-                dismiss()
-            } label: {
-                Label("Cerrar", systemImage: "xmark")
-                    .font(.subheadline.weight(.semibold))
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 8)
+            Button(action: onClose) {
+                HStack(spacing: 6) {
+                    Image(systemName: "xmark")
+                    Text("Cerrar")
+                }
+                .font(.subheadline.weight(.semibold))
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(Color.black.opacity(0.45), in: Capsule())
+                .overlay(Capsule().stroke(Color.white.opacity(0.35), lineWidth: 1))
             }
-            .glassButtonStyle()
+            .foregroundStyle(.primary)
             .accessibilityLabel("Cerrar reproductor")
         }
     }
@@ -98,24 +113,26 @@ struct PlayerView: View {
         }
     }
 
-    /// Progreso dibujado a mano para que el segmento activo siempre se vea.
+    /// Progreso con ancho tope, relleno de color y punto de arrastre visible.
     private var progressPanel: some View {
         VStack(spacing: 8) {
             GeometryReader { geometry in
+                let fill = max(0, geometry.size.width * progressFraction(width: geometry.size.width))
+
                 ZStack(alignment: .leading) {
                     Capsule()
-                        .fill(Color.white.opacity(0.22))
+                        .fill(Color.white.opacity(0.28))
 
                     Capsule()
                         .fill(Color.accentColor)
-                        .frame(
-                            width: max(
-                                0,
-                                geometry.size.width * progressFraction(width: geometry.size.width)
-                            )
-                        )
+                        .frame(width: fill)
+
+                    Circle()
+                        .fill(Color.white)
+                        .frame(width: 12, height: 12)
+                        .offset(x: max(0, fill - 6))
                 }
-                .frame(height: 6)
+                .frame(height: 8)
                 .contentShape(Rectangle())
                 .gesture(
                     DragGesture(minimumDistance: 0)
@@ -132,7 +149,7 @@ struct PlayerView: View {
                         }
                 )
             }
-            .frame(height: 6)
+            .frame(height: 8)
             .accessibilityLabel("Posición de la canción")
             .accessibilityValue(
                 "\(Self.formattedTime(dragPosition ?? player.elapsed)) de \(Self.formattedTime(player.duration))"
@@ -159,70 +176,66 @@ struct PlayerView: View {
         .glassSurface(cornerRadius: 22)
     }
 
+    @State private var dragPosition: Double?
+
     private func progressFraction(width: CGFloat) -> CGFloat {
         guard width > 0, player.duration > 0 else { return 0 }
         let elapsed = dragPosition ?? player.elapsed
         return min(max(CGFloat(elapsed / player.duration), 0), 1)
     }
 
-    /// Botones sueltos de cristal. Van fuera del panel para no apilar cristal
-    /// sobre cristal, que es justo lo que Apple desaconseja.
+    /// Botones compactos pero con área táctil de al menos 44 pt.
     private var controls: some View {
-        HStack(spacing: 10) {
-            Button {
+        HStack(spacing: 8) {
+            controlButton(systemName: "shuffle", size: 18, tap: 44) {
                 player.toggleShuffle()
-            } label: {
-                Image(systemName: "shuffle")
-                    .font(.body)
-                    .frame(width: 40, height: 40)
-                    .foregroundStyle(player.isShuffleEnabled ? Color.accentColor : Color.primary)
             }
-            .glassButtonStyle()
+            .foregroundStyle(player.isShuffleEnabled ? Color.accentColor : Color.primary)
             .accessibilityLabel("Aleatorio")
             .accessibilityValue(player.isShuffleEnabled ? "Activado" : "Desactivado")
 
-            Button {
+            controlButton(systemName: "backward.fill", size: 24, tap: 44) {
                 player.previous()
-            } label: {
-                Image(systemName: "backward.fill")
-                    .font(.title3)
-                    .frame(width: 54, height: 54)
             }
-            .glassButtonStyle()
             .accessibilityLabel("Anterior")
 
-            Button {
+            controlButton(
+                systemName: player.isPlaying ? "pause.fill" : "play.fill",
+                size: 30,
+                tap: 56,
+                prominent: true
+            ) {
                 player.togglePlayPause()
-            } label: {
-                Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-                    .font(.system(size: 32, weight: .semibold))
-                    .frame(width: 72, height: 72)
             }
-            .glassButtonStyle(prominent: true)
             .accessibilityLabel(player.isPlaying ? "Pausar" : "Reproducir")
 
-            Button {
+            controlButton(systemName: "forward.fill", size: 24, tap: 44) {
                 player.next()
-            } label: {
-                Image(systemName: "forward.fill")
-                    .font(.title3)
-                    .frame(width: 54, height: 54)
             }
-            .glassButtonStyle()
             .accessibilityLabel("Siguiente")
 
-            Button {
+            controlButton(systemName: player.repeatMode.symbolName, size: 18, tap: 44) {
                 player.cycleRepeatMode()
-            } label: {
-                Image(systemName: player.repeatMode.symbolName)
-                    .font(.body)
-                    .frame(width: 40, height: 40)
-                    .foregroundStyle(player.repeatMode.isEnabled ? Color.accentColor : Color.primary)
             }
-            .glassButtonStyle()
+            .foregroundStyle(player.repeatMode.isEnabled ? Color.accentColor : Color.primary)
             .accessibilityLabel("Repetir")
             .accessibilityValue(Self.repeatDescription(player.repeatMode))
         }
+    }
+
+    private func controlButton(
+        systemName: String,
+        size: CGFloat,
+        tap: CGFloat,
+        prominent: Bool = false,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.system(size: size, weight: .semibold))
+                .frame(width: tap, height: tap)
+        }
+        .glassButtonStyle(prominent: prominent)
     }
 
     private static func formattedTime(_ seconds: TimeInterval) -> String {

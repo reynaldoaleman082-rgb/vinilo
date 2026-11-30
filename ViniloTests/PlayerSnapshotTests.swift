@@ -21,7 +21,7 @@ final class PlayerSnapshotTests: XCTestCase {
         let store = PlayerStore()
         store.play(tracks: [track], startAt: 0)
 
-        let player = PlayerView()
+        let player = PlayerContent(onClose: {})
             .environment(store)
             .frame(width: 393, height: 852)
 

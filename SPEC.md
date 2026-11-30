@@ -27,7 +27,7 @@ Spotify ni servicios de suscripción.
 Cada `push` a `main` recompila. Se descarga el nuevo `.ipa` y se reinstala; la
 biblioteca de música se conserva porque vive en la carpeta de la app.
 
-## Funciones de la versión 0.2.7
+## Funciones de la versión 0.2.8
 
 - Biblioteca local: MP3, M4A/AAC, ALAC, FLAC, WAV, AIFF, CAF.
 - Importar desde la app Archivos (selector de archivos).
@@ -39,6 +39,17 @@ biblioteca de música se conserva porque vive en la carpeta de la app.
 - Controles en pantalla de bloqueo y Centro de Control.
 - Aleatorio, repetir todo, repetir una.
 - Borrar canciones deslizando.
+
+### Cambios en 0.2.8
+
+- La barra de progreso tiene un ancho tope de 300 pt (igual que la carátula),
+  grosor de 8 pt y un punto blanco que marca la posición: antes ocupaba todo
+  el ancho de la pantalla y parecía una línea perdida.
+- Los botones compactos: 44 pt de área táctil para aleatorio, anterior,
+  siguiente y repetir; 56 pt para play/pausa. Antes los iconos eran 40/54/72 pt.
+- El botón "Cerrar" usa un fondo opaco y borde, en lugar del estilo de cristal,
+  para que siempre se vea arriba a la derecha.
+- Build 10 para forzar de nuevo el reemplazo del bundle en iOS.
 
 ### Cambios en 0.2.7
 
