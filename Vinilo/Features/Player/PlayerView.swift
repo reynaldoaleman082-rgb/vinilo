@@ -85,7 +85,7 @@ struct PlayerContent: View {
             titles
 
             progressPanel
-                .frame(maxWidth: 320)
+                .frame(maxWidth: 300)
 
             Spacer(minLength: 8)
 
