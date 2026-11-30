@@ -38,10 +38,10 @@ jobs:
         run: |
           XCODE=/Applications/Xcode_26.3.app
           export DEVELOPER_DIR="$XCODE/Contents/Developer"
-          if ! xcrun simctl list devices available -j | jq -e '[.devices[] | .[] | select(.isAvailable == true)] | length > 0' >/dev/null; then
+          if ! xcrun simctl list devices available -j | jq -e '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.isAvailable == true)] | length > 0' >/dev/null; then
             xcodebuild -downloadPlatform iOS
           fi
-          DEST_ID=$(xcrun simctl list devices available -j | jq -r '[.devices[] | .[] | select(.isAvailable == true) | .udid] | first // empty')
+          DEST_ID=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.isAvailable == true) | .udid] | first // empty')
           test -n "$DEST_ID"
           echo "DEST_ID=$DEST_ID" >> "$GITHUB_ENV"
           xcrun simctl list devices available | head -20
