@@ -70,19 +70,24 @@ struct PlayerContent: View {
     }
 
     private var content: some View {
-        VStack(spacing: 16) {
+        // Dos separadores flexibles e iguales: el bloque central queda centrado
+        // y el hueco entre el progreso y los controles se reparte, en lugar de
+        // acumularse entero en un solo punto.
+        VStack(spacing: 14) {
             closeButton
 
+            Spacer(minLength: 8)
+
             ArtworkView(data: player.currentTrack?.artwork, cornerRadius: 22)
-                .frame(maxWidth: 300)
+                .frame(maxWidth: 320, maxHeight: 320)
                 .shadow(color: .black.opacity(0.35), radius: 24, y: 12)
 
             titles
 
             progressPanel
-                .frame(maxWidth: 300)
+                .frame(maxWidth: 320)
 
-            Spacer(minLength: 12)
+            Spacer(minLength: 8)
 
             controls
         }
@@ -118,7 +123,9 @@ struct PlayerContent: View {
             Text(player.currentTrack?.title ?? "Sin reproducción")
                 .font(.title3.weight(.semibold))
                 .multilineTextAlignment(.center)
-                .lineLimit(2)
+                // Una sola línea: si el nombre es largo se corta con "..." en
+                // lugar de empujar el resto del reproductor.
+                .lineLimit(1)
                 .truncationMode(.tail)
                 .frame(maxWidth: .infinity)
 

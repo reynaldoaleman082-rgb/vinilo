@@ -18,16 +18,26 @@ final class PlayerSnapshotTests: XCTestCase {
         )
     }
 
+    /// Nombre largo: comprueba que el título se corta con "..." en una línea.
+    func testRenderPlayerLongTitle() throws {
+        try render(
+            dynamicTypeSize: .large,
+            name: "player-snapshot-longtitle.png",
+            title: "MIL VIDAS (Versión Deluxe Remasterizada En Directo Desde Madrid)"
+        )
+    }
+
     private func render(
         dynamicTypeSize: DynamicTypeSize,
         name: String,
-        allowsScroll: Bool = true
+        allowsScroll: Bool = true,
+        title: String = "MIL VIDAS"
     ) throws {
         let wav = try makeSilentWav()
         let track = Track(
             id: "snapshot",
             url: wav,
-            title: "MIL VIDAS",
+            title: title,
             artist: "Gabriel Armando Mora Quintero, Bryan David Castro Sosa, K",
             album: "LO MISMO DE SIEMPRE",
             duration: 3,
