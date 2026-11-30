@@ -42,6 +42,9 @@ biblioteca de música se conserva porque vive en la carpeta de la app.
 
 ### Cambios en 0.2.9
 
+- Los cinco controles usan el mismo color de icono (texto principal); el acento
+  queda solo para aleatorio/repetir activos y para el botón de play. Antes
+  anterior y siguiente heredaban el tinte de `.borderless` y salían en acento.
 - La barra de progreso tiene 44 pt de área táctil (la cápsula visible sigue en
   8 pt), punto de arrastre de 16 pt y pista al 12 % para que el relleno naranja
   mantenga contraste (4,5:1 medido) y también si el acento resuelve a azul.

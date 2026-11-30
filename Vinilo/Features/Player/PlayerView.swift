@@ -225,6 +225,9 @@ struct PlayerContent: View {
             controlButton(systemName: "backward.fill", size: 24, tap: 44) {
                 player.previous()
             }
+            // `.borderless` tiñe el icono con el acento: se fija el color para
+            // que los cinco controles se lean como un mismo grupo.
+            .foregroundStyle(Color.primary)
             .accessibilityLabel("Anterior")
 
             controlButton(
@@ -240,6 +243,7 @@ struct PlayerContent: View {
             controlButton(systemName: "forward.fill", size: 24, tap: 44) {
                 player.next()
             }
+            .foregroundStyle(Color.primary)
             .accessibilityLabel("Siguiente")
 
             controlButton(systemName: player.repeatMode.symbolName, size: 18, tap: 44) {
