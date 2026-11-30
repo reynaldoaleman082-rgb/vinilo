@@ -40,13 +40,14 @@ final class PlayerSnapshotTests: XCTestCase {
         // Un tercio de progreso para que el relleno de la barra sea visible.
         store.seek(to: 1)
 
-        // Fondo negro: sin él, los textos e iconos blancos se pierden al
-        // componer el PNG transparente sobre blanco.
+        // Fondo negro y esquema oscuro, igual que en la app real: sin esto
+        // `Color.primary` sale negro y el texto o los iconos se pierden.
         let player = ZStack {
             Color.black
             PlayerContent(onClose: {}, allowsScroll: allowsScroll)
         }
         .environment(store)
+        .environment(\.colorScheme, .dark)
         .dynamicTypeSize(dynamicTypeSize)
         .frame(width: 393, height: 852)
 
