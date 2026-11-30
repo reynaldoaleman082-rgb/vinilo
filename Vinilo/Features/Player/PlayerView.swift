@@ -145,8 +145,10 @@ struct PlayerContent: View {
                 let fill = max(0, geometry.size.width * progressFraction(width: geometry.size.width))
 
                 ZStack(alignment: .leading) {
+                    // 12 % deja el relleno en 3,1:1 como mínimo sobre la pista,
+                    // también si el acento resuelve a azul en vez de naranja.
                     Capsule()
-                        .fill(Color.white.opacity(0.18))
+                        .fill(Color.white.opacity(0.12))
                         .frame(height: 8)
 
                     Capsule()
