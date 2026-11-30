@@ -11,28 +11,44 @@ final class PlayerSnapshotTests: XCTestCase {
     }
 
     func testRenderPlayerAccessibility() throws {
-        try render(dynamicTypeSize: .accessibility3, name: "player-snapshot-large.png")
+        try render(
+            dynamicTypeSize: .accessibility3,
+            name: "player-snapshot-large.png",
+            allowsScroll: false
+        )
     }
 
-    private func render(dynamicTypeSize: DynamicTypeSize, name: String) throws {
+    private func render(
+        dynamicTypeSize: DynamicTypeSize,
+        name: String,
+        allowsScroll: Bool = true
+    ) throws {
+        let wav = try makeSilentWav()
         let track = Track(
             id: "snapshot",
-            url: URL(fileURLWithPath: "/tmp/vinilo-snapshot.mp3"),
+            url: wav,
             title: "MIL VIDAS",
             artist: "Gabriel Armando Mora Quintero, Bryan David Castro Sosa, K",
             album: "LO MISMO DE SIEMPRE",
-            duration: 180,
+            duration: 3,
             artwork: nil,
             fileSize: 0
         )
 
         let store = PlayerStore()
         store.play(tracks: [track], startAt: 0)
+        // Un tercio de progreso para que el relleno de la barra sea visible.
+        store.seek(to: 1)
 
-        let player = PlayerContent(onClose: {})
-            .environment(store)
-            .dynamicTypeSize(dynamicTypeSize)
-            .frame(width: 393, height: 852)
+        // Fondo negro: sin él, los textos e iconos blancos se pierden al
+        // componer el PNG transparente sobre blanco.
+        let player = ZStack {
+            Color.black
+            PlayerContent(onClose: {}, allowsScroll: allowsScroll)
+        }
+        .environment(store)
+        .dynamicTypeSize(dynamicTypeSize)
+        .frame(width: 393, height: 852)
 
         let renderer = ImageRenderer(content: player)
         renderer.scale = 2
@@ -41,5 +57,45 @@ final class PlayerSnapshotTests: XCTestCase {
 
         let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         try data.write(to: documents.appendingPathComponent(name))
+    }
+
+    /// WAV de 3 segundos de silencio: permite que `AVAudioPlayer` cargue la
+    /// pista y la barra muestre progreso real en el snapshot.
+    private func makeSilentWav() throws -> URL {
+        let sampleRate: UInt32 = 8000
+        let channels: UInt16 = 1
+        let bits: UInt16 = 16
+        let seconds: UInt32 = 3
+        let dataSize = seconds * sampleRate * UInt32(channels) * UInt32(bits / 8)
+
+        var data = Data()
+        func text(_ value: String) { data.append(contentsOf: Array(value.utf8)) }
+        func u32(_ value: UInt32) {
+            var little = value.littleEndian
+            withUnsafeBytes(of: &little) { data.append(contentsOf: $0) }
+        }
+        func u16(_ value: UInt16) {
+            var little = value.littleEndian
+            withUnsafeBytes(of: &little) { data.append(contentsOf: $0) }
+        }
+
+        text("RIFF")
+        u32(36 + dataSize)
+        text("WAVE")
+        text("fmt ")
+        u32(16)
+        u16(1)
+        u16(channels)
+        u32(sampleRate)
+        u32(sampleRate * UInt32(channels) * UInt32(bits / 8))
+        u16(channels * bits / 8)
+        u16(bits)
+        text("data")
+        u32(dataSize)
+        data.append(Data(repeating: 0, count: Int(dataSize)))
+
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("vinilo-silencio.wav")
+        try data.write(to: url)
+        return url
     }
 }

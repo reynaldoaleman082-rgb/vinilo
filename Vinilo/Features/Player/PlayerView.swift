@@ -54,10 +54,12 @@ struct PlayerContent: View {
     @Environment(PlayerStore.self) private var player
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let onClose: () -> Void
+    /// Las pruebas de snapshot lo desactivan: ImageRenderer no dibuja ScrollView.
+    var allowsScroll = true
 
     var body: some View {
         Group {
-            if dynamicTypeSize.isAccessibilitySize {
+            if allowsScroll && dynamicTypeSize.isAccessibilitySize {
                 // Con texto muy grande el contenido no cabe: se permite scroll
                 // en lugar de recortar la carátula o los controles.
                 ScrollView { content }
