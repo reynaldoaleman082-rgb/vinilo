@@ -27,7 +27,7 @@ Spotify ni servicios de suscripción.
 Cada `push` a `main` recompila. Se descarga el nuevo `.ipa` y se reinstala; la
 biblioteca de música se conserva porque vive en la carpeta de la app.
 
-## Funciones de la versión 0.2.13
+## Funciones de la versión 0.2.14
 
 - Biblioteca local: MP3, M4A/AAC, ALAC, FLAC, WAV, AIFF, CAF.
 - Importar desde la app Archivos (selector de archivos).
@@ -39,6 +39,14 @@ biblioteca de música se conserva porque vive en la carpeta de la app.
 - Controles en pantalla de bloqueo y Centro de Control.
 - Aleatorio, repetir todo, repetir una.
 - Borrar canciones deslizando.
+
+### Cambios en 0.2.14
+
+- La pantalla de reproducción usa el fondo del sistema y sigue el modo claro
+  u oscuro, en vez de forzar siempre negro.
+- La pista y el punto del progreso usan colores adaptativos.
+- Incluye los cambios de 0.2.13.
+- Build 16 para forzar el reemplazo del bundle en iOS.
 
 ### Cambios en 0.2.13
 

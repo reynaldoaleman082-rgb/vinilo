@@ -1,19 +1,22 @@
 import SwiftUI
 
 /// Reproductor grande: se presenta como hoja `.large` desde `RootView`.
-/// Diseño minimalista: fondo sólido, sin sombras ni cristal, tipografía del
-/// sistema y controles planos.
+/// Diseño minimalista: fondo sólido que sigue el modo claro/oscuro del sistema,
+/// sin sombras ni cristal, tipografía del sistema y controles planos.
 struct PlayerView: View {
     @Environment(\.dismiss) private var dismiss
 
+    private var background: Color {
+        Color(uiColor: .systemBackground)
+    }
+
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            background.ignoresSafeArea()
 
             PlayerContent(onClose: { dismiss() })
         }
-        .preferredColorScheme(.dark)
-        .presentationBackground(Color.black)
+        .presentationBackground(background)
     }
 }
 
@@ -114,7 +117,7 @@ struct PlayerContent: View {
 
                 ZStack(alignment: .leading) {
                     Capsule()
-                        .fill(Color.white.opacity(0.16))
+                        .fill(Color.primary.opacity(0.15))
                         .frame(height: 4)
 
                     Capsule()
@@ -123,7 +126,7 @@ struct PlayerContent: View {
 
                     if dragPosition != nil {
                         Circle()
-                            .fill(Color.white)
+                            .fill(Color.primary)
                             .frame(width: 10, height: 10)
                             .offset(x: fill - 5)
                     }
