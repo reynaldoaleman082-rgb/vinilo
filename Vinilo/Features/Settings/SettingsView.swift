@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Ajustes: estado de la biblioteca, ayuda para añadir música y versión.
+/// Ajustes: estado de la biblioteca y versión.
 struct SettingsView: View {
     @Environment(LibraryStore.self) private var library
 
@@ -14,14 +14,6 @@ struct SettingsView: View {
                     Button("Volver a escanear") {
                         Task { await library.reload() }
                     }
-                }
-
-                Section("Cómo añadir música") {
-                    Text("Abre **Archivos → En mi iPhone → Vinilo** y copia ahí tus MP3, M4A, FLAC o WAV. También puedes usar el botón **+** de la pestaña Canciones.")
-                }
-
-                Section("Privacidad") {
-                    Text("Vinilo reproduce solo archivos locales. No usa red, ni cuentas, ni anuncios, ni analíticas.")
                 }
 
                 Section("Acerca de") {
