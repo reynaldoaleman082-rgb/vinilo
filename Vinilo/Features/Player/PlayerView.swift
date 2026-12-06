@@ -1,55 +1,24 @@
 import SwiftUI
 
 /// Reproductor grande: se presenta como hoja `.large` desde `RootView`.
-/// El botón "Cerrar" va visible arriba, el progreso tiene un ancho limitado y
-/// los controles quedan en la parte inferior con margen del safe area.
+/// Diseño minimalista: fondo sólido, sin sombras ni cristal, tipografía del
+/// sistema y controles planos.
 struct PlayerView: View {
-    @Environment(PlayerStore.self) private var player
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         ZStack {
-            backdrop
+            Color.black.ignoresSafeArea()
 
-            NavigationStack {
-                PlayerContent(onClose: { dismiss() })
-                    .environment(player)
-            }
+            PlayerContent(onClose: { dismiss() })
         }
         .preferredColorScheme(.dark)
-    }
-
-    /// Carátula desenfocada de fondo, o degradado si la canción no tiene arte.
-    @ViewBuilder
-    private var backdrop: some View {
-        if let data = player.currentTrack?.artwork, let image = UIImage(data: data) {
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFill()
-                .blur(radius: 60, opaque: true)
-                // Degradado en vez de un velo fijo: oscurece más la zona de
-                // textos y asegura contraste incluso con carátulas claras.
-                .overlay(
-                    LinearGradient(
-                        colors: [Color.black.opacity(0.45), Color.black.opacity(0.78)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-                .ignoresSafeArea()
-        } else {
-            LinearGradient(
-                colors: [Color.accentColor.opacity(0.55), Color.black],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea()
-        }
+        .presentationBackground(Color.black)
     }
 }
 
-/// Contenido del reproductor, separado del `NavigationStack` para poder
-/// renderizarlo en las pruebas de snapshot.
+/// Contenido del reproductor, separado de la hoja para poder renderizarlo en
+/// las pruebas de snapshot.
 struct PlayerContent: View {
     @Environment(PlayerStore.self) private var player
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -70,102 +39,94 @@ struct PlayerContent: View {
     }
 
     private var content: some View {
-        // Dos separadores flexibles e iguales: el bloque central queda centrado
-        // y el hueco entre el progreso y los controles se reparte, en lugar de
-        // acumularse entero en un solo punto.
-        VStack(spacing: 14) {
+        VStack(spacing: 0) {
             closeButton
 
-            Spacer(minLength: 8)
+            Spacer(minLength: 16)
 
-            ArtworkView(data: player.currentTrack?.artwork, cornerRadius: 22)
-                .frame(maxWidth: 345, maxHeight: 345)
-                .shadow(color: .black.opacity(0.35), radius: 24, y: 12)
+            VStack(spacing: 24) {
+                ArtworkView(data: player.currentTrack?.artwork, cornerRadius: 16)
+                    .frame(maxWidth: 340, maxHeight: 340)
 
-            titles
+                titles
 
-            progressPanel
-                .frame(maxWidth: 300)
+                progress
+            }
+            .frame(maxWidth: 340)
 
-            Spacer(minLength: 8)
+            Spacer(minLength: 16)
 
             controls
+                .frame(maxWidth: 340)
         }
         .padding(.horizontal, 24)
-        .padding(.top, 6)
-        .padding(.bottom, 28)
+        .padding(.top, 4)
+        .padding(.bottom, 24)
         .frame(maxWidth: .infinity)
     }
 
-    /// Cierre explícito y opaco: la barra de navegación de una hoja no lo muestra.
+    /// Cierre discreto: solo el icono, con 44 pt de área táctil.
     private var closeButton: some View {
         HStack {
             Spacer()
             Button(action: onClose) {
-                HStack(spacing: 6) {
-                    Image(systemName: "xmark")
-                    Text("Cerrar")
-                }
-                .font(.subheadline.weight(.semibold))
-                .padding(.horizontal, 14)
-                .frame(minHeight: 44)
-                .background(Color.black.opacity(0.60), in: Capsule())
-                .overlay(Capsule().stroke(Color.white.opacity(0.35), lineWidth: 1))
-                .contentShape(Capsule())
+                Image(systemName: "xmark")
+                    .font(.system(size: 16, weight: .medium))
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
-            .foregroundStyle(.primary)
+            .buttonStyle(.plain)
+            .foregroundStyle(.secondary)
             .accessibilityLabel("Cerrar reproductor")
         }
     }
 
     private var titles: some View {
-        VStack(spacing: 5) {
+        VStack(alignment: .leading, spacing: 4) {
             Text(player.currentTrack?.title ?? "Sin reproducción")
                 .font(.title3.weight(.semibold))
-                .multilineTextAlignment(.center)
                 // Una sola línea: si el nombre es largo se corta con "..." en
                 // lugar de empujar el resto del reproductor.
                 .lineLimit(1)
                 .truncationMode(.tail)
-                .frame(maxWidth: .infinity)
 
             Text(player.currentTrack?.displayArtist ?? "Artista desconocido")
                 .font(.subheadline)
-                .foregroundStyle(Color.white.opacity(0.82))
+                .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .truncationMode(.tail)
-                .frame(maxWidth: .infinity)
 
             Text(player.currentTrack?.displayAlbum ?? "Álbum desconocido")
                 .font(.caption)
-                .foregroundStyle(Color.white.opacity(0.82))
+                .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .truncationMode(.tail)
-                .frame(maxWidth: .infinity)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Progreso con ancho tope, relleno de color y punto de arrastre visible.
-    private var progressPanel: some View {
-        VStack(spacing: 8) {
+    /// Progreso fino y plano, sin panel ni sombras. El punto aparece solo
+    /// mientras se arrastra.
+    private var progress: some View {
+        VStack(spacing: 6) {
             GeometryReader { geometry in
                 let fill = max(0, geometry.size.width * progressFraction(width: geometry.size.width))
 
                 ZStack(alignment: .leading) {
-                    // 12 % deja el relleno en 3,1:1 como mínimo sobre la pista,
-                    // también si el acento resuelve a azul en vez de naranja.
                     Capsule()
-                        .fill(Color.white.opacity(0.12))
-                        .frame(height: 8)
+                        .fill(Color.white.opacity(0.16))
+                        .frame(height: 4)
 
                     Capsule()
                         .fill(Color.accentColor)
-                        .frame(width: fill, height: 8)
+                        .frame(width: fill, height: 4)
 
-                    Circle()
-                        .fill(Color.white)
-                        .frame(width: 16, height: 16)
-                        .offset(x: fill - 8)
+                    if dragPosition != nil {
+                        Circle()
+                            .fill(Color.white)
+                            .frame(width: 10, height: 10)
+                            .offset(x: fill - 5)
+                    }
                 }
                 .frame(maxHeight: .infinity)
                 .contentShape(Rectangle())
@@ -203,12 +164,9 @@ struct PlayerContent: View {
                 Spacer()
                 Text(Self.formattedTime(player.duration))
             }
-            .font(.caption.monospacedDigit())
-            .foregroundStyle(Color.white.opacity(0.75))
+            .font(.caption2.monospacedDigit())
+            .foregroundStyle(.secondary)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .glassSurface(cornerRadius: 22)
     }
 
     @State private var dragPosition: Double?
@@ -219,9 +177,9 @@ struct PlayerContent: View {
         return min(max(CGFloat(elapsed / player.duration), 0), 1)
     }
 
-    /// Botones compactos pero con área táctil de al menos 44 pt.
+    /// Controles planos, sin fondos, con área táctil de al menos 44 pt.
     private var controls: some View {
-        HStack(spacing: 8) {
+        HStack {
             controlButton(systemName: "shuffle", size: 18, tap: 44) {
                 player.toggleShuffle()
             }
@@ -229,29 +187,35 @@ struct PlayerContent: View {
             .accessibilityLabel("Aleatorio")
             .accessibilityValue(player.isShuffleEnabled ? "Activado" : "Desactivado")
 
+            Spacer()
+
             controlButton(systemName: "backward.fill", size: 24, tap: 44) {
                 player.previous()
             }
-            // `.borderless` tiñe el icono con el acento: se fija el color para
-            // que los cinco controles se lean como un mismo grupo.
             .foregroundStyle(Color.primary)
             .accessibilityLabel("Anterior")
 
+            Spacer()
+
             controlButton(
                 systemName: player.isPlaying ? "pause.fill" : "play.fill",
-                size: 30,
-                tap: 56,
-                prominent: true
+                size: 34,
+                tap: 56
             ) {
                 player.togglePlayPause()
             }
+            .foregroundStyle(Color.primary)
             .accessibilityLabel(player.isPlaying ? "Pausar" : "Reproducir")
+
+            Spacer()
 
             controlButton(systemName: "forward.fill", size: 24, tap: 44) {
                 player.next()
             }
             .foregroundStyle(Color.primary)
             .accessibilityLabel("Siguiente")
+
+            Spacer()
 
             controlButton(systemName: player.repeatMode.symbolName, size: 18, tap: 44) {
                 player.cycleRepeatMode()
@@ -266,15 +230,15 @@ struct PlayerContent: View {
         systemName: String,
         size: CGFloat,
         tap: CGFloat,
-        prominent: Bool = false,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
             Image(systemName: systemName)
-                .font(.system(size: size, weight: .semibold))
+                .font(.system(size: size, weight: .medium))
                 .frame(width: tap, height: tap)
+                .contentShape(Rectangle())
         }
-        .glassButtonStyle(prominent: prominent)
+        .buttonStyle(.plain)
     }
 
     private static func formattedTime(_ seconds: TimeInterval) -> String {

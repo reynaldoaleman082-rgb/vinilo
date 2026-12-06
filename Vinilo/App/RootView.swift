@@ -27,8 +27,8 @@ struct RootView: View {
                     Label("Ajustes", systemImage: "gearshape")
                 }
         }
-        // El reproductor se presenta como una hoja grande abajo, con la barra
-        // de navegación y el botón "cerrar" en la parte superior derecha.
+        // El reproductor se presenta como una hoja grande, con un cierre
+        // discreto en la parte superior derecha.
         .sheet(isPresented: $playerSheet.isPresented) {
             PlayerView()
                 .presentationDetents([.large])
