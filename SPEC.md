@@ -27,7 +27,7 @@ Spotify ni servicios de suscripción.
 Cada `push` a `main` recompila. Se descarga el nuevo `.ipa` y se reinstala; la
 biblioteca de música se conserva porque vive en la carpeta de la app.
 
-## Funciones de la versión 0.2.11
+## Funciones de la versión 0.2.12
 
 - Biblioteca local: MP3, M4A/AAC, ALAC, FLAC, WAV, AIFF, CAF.
 - Importar desde la app Archivos (selector de archivos).
@@ -39,6 +39,13 @@ biblioteca de música se conserva porque vive en la carpeta de la app.
 - Controles en pantalla de bloqueo y Centro de Control.
 - Aleatorio, repetir todo, repetir una.
 - Borrar canciones deslizando.
+
+### Cambios en 0.2.12
+
+- El mini reproductor responde en toda el área de 44 pt de los botones de
+  play/pausa y siguiente; antes solo el glifo captaba el toque.
+- El mini reproductor se separa 10 pt de la barra de pestañas (antes 2 pt).
+- Build 14 para forzar el reemplazo del bundle en iOS.
 
 ### Cambios en 0.2.11
 

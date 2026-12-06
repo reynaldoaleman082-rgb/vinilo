@@ -30,6 +30,9 @@ struct MiniPlayerView: View {
                                     .lineLimit(1)
                             }
                         }
+                        // Todo el bloque (portada + textos) abre el reproductor,
+                        // no solo los píxeles dibujados.
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Abrir reproductor: \(track.title)")
@@ -42,6 +45,9 @@ struct MiniPlayerView: View {
                         Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
                             .font(.title3)
                             .frame(width: 44, height: 44)
+                            // `.plain` solo hace táctil el glifo: con esto
+                            // responde toda la zona de 44 pt.
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(player.isPlaying ? "Pausar" : "Reproducir")
@@ -52,6 +58,7 @@ struct MiniPlayerView: View {
                         Image(systemName: "forward.fill")
                             .font(.body)
                             .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Siguiente")
@@ -68,7 +75,8 @@ struct MiniPlayerView: View {
             }
             .glassSurface(cornerRadius: 26)
             .padding(.horizontal, 10)
-            .padding(.bottom, 2)
+            // Un poco de aire respecto a la barra de pestañas.
+            .padding(.bottom, 10)
         }
     }
 
